@@ -107,7 +107,11 @@ class GitHubProjects {
 
   getProjectLinks(repo) {
     const forkUrl = 'https://github.com/mangeshraut712/fishymetrics';
-    if (String(repo.html_url || '').replace(/\/$/, '').toLowerCase() === forkUrl) {
+    if (
+      String(repo.html_url || '')
+        .replace(/\/$/, '')
+        .toLowerCase() === forkUrl
+    ) {
       return {
         destination: 'https://github.com/Comcast/fishymetrics/pull/192',
         repository: 'https://github.com/Comcast/fishymetrics',
