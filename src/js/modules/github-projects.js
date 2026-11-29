@@ -105,6 +105,18 @@ class GitHubProjects {
     this.showcaseExcludes = new Set(['.github']);
   }
 
+  getProjectLinks(repo) {
+    const forkUrl = 'https://github.com/mangeshraut712/fishymetrics';
+    if (String(repo.html_url || '').replace(/\/$/, '').toLowerCase() === forkUrl) {
+      return {
+        destination: 'https://github.com/Comcast/fishymetrics/pull/192',
+        repository: 'https://github.com/Comcast/fishymetrics',
+        label: 'View merged PR',
+      };
+    }
+    return { destination: repo.html_url, repository: repo.html_url, label: '' };
+  }
+
   normalizeRepoRecord(repo = {}) {
     const stars = Number(repo.stargazers_count ?? repo.stars ?? 0);
     const forks = Number(repo.forks_count ?? repo.forks ?? 0);
@@ -1102,7 +1114,9 @@ class GitHubProjects {
 
     const meta = this.getRepoMeta(repo);
     const safeName = this.escapeHtml(repo.name);
-    const safeRepoUrl = this.escapeHtml(repo.html_url);
+    const links = this.getProjectLinks(repo);
+    const safeProjectUrl = this.escapeHtml(links.destination);
+    const safeRepoUrl = this.escapeHtml(links.repository);
     const homepage = this.normalizeHomepageUrl(repo.homepage, repo.html_url);
     const hasDemo = Boolean(homepage);
     const safeHomepage = hasDemo ? this.escapeHtml(homepage) : '';
@@ -1145,8 +1159,8 @@ class GitHubProjects {
         </figure>
 
         <div class="project-preview__top-actions">
-          <a class="blog-read-btn project-preview__action-primary" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-github" aria-hidden="true"></i> View on GitHub <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          <a class="blog-read-btn project-preview__action-primary" href="${safeProjectUrl}" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i> ${links.label || 'View on GitHub'} <i class="fas fa-arrow-right" aria-hidden="true"></i>
           </a>
           ${hasDemo ? `<a class="project-action-btn btn-demo" href="${safeHomepage}" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Project website</a>` : ''}
           <button type="button" class="project-preview__clone-btn" data-repo-clone="${safeRepoUrl}.git">
@@ -1166,8 +1180,8 @@ class GitHubProjects {
 
         <p id="repo-copy-status" role="status"></p>
         <div class="blog-preview__footer-actions">
-          <a class="blog-read-btn blog-preview__read-complete" href="${safeRepoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Explore ${safeName} on GitHub">
-            <i class="fab fa-github" aria-hidden="true"></i> Explore Repository <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          <a class="blog-read-btn blog-preview__read-complete" href="${safeProjectUrl}" target="_blank" rel="noopener noreferrer" aria-label="Explore ${safeName} on GitHub">
+            <i class="fab fa-github" aria-hidden="true"></i> ${links.label || 'Explore Repository'} <i class="fas fa-arrow-right" aria-hidden="true"></i>
           </a>
           ${hasDemo ? `<a class="project-action-btn btn-demo" href="${safeHomepage}" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open project website</a>` : ''}
           <button type="button" class="blog-preview__close-action-btn" data-repo-close aria-label="Close repository preview">
@@ -1330,7 +1344,9 @@ class GitHubProjects {
     const safeRepoPath = this.escapeHtml(repoPath);
     const safeDescription = this.escapeHtml(description);
     const safeLanguage = this.escapeHtml(language);
-    const safeRepoUrl = this.escapeHtml(repo.html_url);
+    const links = this.getProjectLinks(repo);
+    const safeProjectUrl = this.escapeHtml(links.destination);
+    const safeRepoUrl = this.escapeHtml(links.repository);
     const safeHomepage = hasDemo ? this.escapeHtml(homepage) : '';
     const safeInsight = this.escapeHtml(aiInsight);
     const safeScore = this.escapeHtml(showcase.score);
@@ -1405,14 +1421,14 @@ class GitHubProjects {
         <div class="project-footer ${hasDemo ? 'has-demo' : 'no-demo'}">
           ${demoHtml}
           <a
-            href="${safeRepoUrl}"
+            href="${safeProjectUrl}"
             target="_blank"
             rel="noopener noreferrer"
             class="project-action-btn btn-github"
             aria-label="Open ${safeName} on GitHub"
           >
             <i class="fab fa-github" aria-hidden="true"></i>
-            <span>View code</span>
+            <span>${links.label || 'View code'}</span>
           </a>
           <details class="project-more">
             <summary aria-label="More actions for ${safeName}" title="More actions for ${safeName}"><i class="fas fa-ellipsis" aria-hidden="true"></i><span class="sr-only">More actions</span></summary>
@@ -1422,7 +1438,7 @@ class GitHubProjects {
             class="project-action-btn btn-ar"
             data-project-name="${safeName}"
             data-project-full-name="${safeRepoPath}"
-            data-project-url="${safeRepoUrl}"
+            data-project-url="${safeProjectUrl}"
             data-project-demo-url="${safeHomepage}"
             data-project-repo-url="${safeRepoUrl}"
             data-project-updated-at="${updatedAt}"
@@ -1602,7 +1618,7 @@ class GitHubProjects {
       type: 'GitHub Project',
       title: repo.name,
       description: repo.description || '',
-      url: repo.html_url,
+      url: this.getProjectLinks(repo).destination,
       stars: repo.stargazers_count || 0,
       forks: repo.forks_count || 0,
       language: repo.language,
