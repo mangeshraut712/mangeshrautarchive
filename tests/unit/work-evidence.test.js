@@ -126,3 +126,47 @@ test('later refreshes include new merged PRs once and retain earlier contributio
   assert.equal(refreshed.contributions.length, 2);
   assert.equal(new Set(refreshed.contributions.map(item => item.url)).size, 2);
 });
+test('transient GitHub 5xx responses are retried but client errors fail immediately', async () => {
+  let calls = 0;
+  const waits = [];
+  const result = await fetchWorkEvidence({
+    sleep: async ms => waits.push(ms),
+    fetchImpl: async url => {
+      calls++;
+      if (calls === 1) return new Response('boom', { status: 500 });
+      return Response.json(
+        String(url).includes('/repos?')
+          ? []
+          : { incomplete_results: false, total_count: 0, items: [] }
+      );
+    },
+  });
+  assert.equal(result.contributions.length, 0);
+  assert.deepEqual(waits, [1000]);
+
+  let clientCalls = 0;
+  await assert.rejects(
+    fetchWorkEvidence({
+      sleep: async () => {},
+      fetchImpl: async () => {
+        clientCalls++;
+        return new Response('nope', { status: 403 });
+      },
+    }),
+    /failed: 403/
+  );
+  assert.equal(clientCalls, 1);
+
+  let persistent = 0;
+  await assert.rejects(
+    fetchWorkEvidence({
+      sleep: async () => {},
+      fetchImpl: async () => {
+        persistent++;
+        return new Response('down', { status: 502 });
+      },
+    }),
+    /failed: 502/
+  );
+  assert.equal(persistent, 3);
+});
