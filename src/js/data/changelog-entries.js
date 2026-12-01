@@ -71,6 +71,23 @@ export const changelogEntries = [
     commitVerified: false,
   },
   {
+    id: '2026-12-02-work-evidence-retry',
+    date: '2026-12-02',
+    type: 'fix',
+    title: 'Retry transient GitHub errors in the evidence sync',
+    summary:
+      'The scheduled Pages deploy failed its Quality Gates when one GitHub API call returned a 500 during the work-evidence sync. The sync now retries 5xx and 429 responses up to three attempts with backoff, while 4xx responses such as a bad token still fail immediately.',
+    tags: ['deploy', 'systems'],
+    sha: null,
+    commitVerified: false,
+    model: 'unavailable',
+    ide: 'Grok Bot',
+    purpose:
+      'Keep the scheduled deploy from failing on a momentary GitHub error and record the release trail.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-11-28-upstream-case-studies',
     date: '2026-11-28',
     type: 'improvement',
