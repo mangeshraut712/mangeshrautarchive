@@ -845,10 +845,19 @@ def create_session_token(session_id: str) -> str:
     return hmac.new(_session_auth_secret(), session_id.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
+def secure_compare(left: str, right: str) -> bool:
+    """Constant-time string compare that never raises on non-ASCII input.
+
+    ``hmac.compare_digest`` raises TypeError for str arguments containing non-ASCII
+    characters, and request headers are decoded as latin-1, so compare the UTF-8 bytes.
+    """
+    return hmac.compare_digest(left.encode("utf-8", "replace"), right.encode("utf-8", "replace"))
+
+
 def verify_session_token(session_id: str, token: str) -> bool:
     if not session_id or not token:
         return False
-    return hmac.compare_digest(create_session_token(session_id), token.strip())
+    return secure_compare(create_session_token(session_id), token.strip())
 
 
 def enforce_rate_limit(request: Request) -> None:

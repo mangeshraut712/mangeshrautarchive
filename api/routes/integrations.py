@@ -1,6 +1,5 @@
 import os
 import asyncio
-import hmac
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -40,7 +39,7 @@ from api.integrations.supabase_store import (
     upsert_health_summary_row,
 )
 
-from api.config import enforce_rate_limit
+from api.config import enforce_rate_limit, secure_compare
 
 router = APIRouter()
 
@@ -1048,11 +1047,11 @@ async def google_calendar_webhook(request: Request):
     # Fail closed: refuse webhooks until a watch channel is fully registered.
     if not expected_channel or not expected_token:
         raise HTTPException(status_code=403, detail="Calendar webhook rejected.")
-    if len(channel_id) != len(expected_channel) or not hmac.compare_digest(
+    if len(channel_id) != len(expected_channel) or not secure_compare(
         channel_id, expected_channel
     ):
         raise HTTPException(status_code=403, detail="Unknown calendar webhook channel.")
-    if len(channel_token) != len(expected_token) or not hmac.compare_digest(
+    if len(channel_token) != len(expected_token) or not secure_compare(
         channel_token, expected_token
     ):
         raise HTTPException(status_code=403, detail="Invalid calendar webhook token.")

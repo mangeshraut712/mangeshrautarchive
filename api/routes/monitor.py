@@ -1,5 +1,4 @@
 import hashlib
-import hmac
 import json
 import os
 import re
@@ -104,7 +103,9 @@ def _tokens_match(provided: str, expected: str) -> bool:
     """Constant-time compare; unequal lengths are a mismatch (never raise)."""
     if not provided or not expected or len(provided) != len(expected):
         return False
-    return hmac.compare_digest(provided, expected)
+    from api.config import secure_compare
+
+    return secure_compare(provided, expected)
 
 
 def _monitor_admin_token_ok(request: Request) -> bool:
