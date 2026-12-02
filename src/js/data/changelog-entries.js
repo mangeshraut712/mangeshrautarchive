@@ -54,6 +54,22 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-02-redis-session-ttl-refresh',
+    date: '2026-12-02',
+    type: 'fix',
+    title: 'Active visitors are no longer recounted after 30 minutes',
+    summary:
+      'The Redis analytics store set the session key only for new sessions, so its 30-minute TTL never refreshed and a visitor still browsing was counted as a new unique visitor. Every hit now renews the TTL, and only a new session increments the unique-visitor counter.',
+    tags: ['api'],
+    model: 'Grok Bot',
+    ide: 'Grok Bot',
+    purpose: 'Fix the Redis session window and record the release trail.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-11-28-visible-journal-search',
     date: '2026-11-28',
     type: 'fix',
