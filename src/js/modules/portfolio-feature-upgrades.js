@@ -1,3 +1,5 @@
+import { BLOG_POST_COUNT } from '../data/blog-catalog-summary.js';
+
 let roleTimerId;
 let updateTimerId;
 
@@ -86,20 +88,9 @@ function initHeroLocalTimes() {
   updateTimerId = window.setInterval(update, 30000);
 }
 
-async function initBlogPostCount() {
-  const count = document.getElementById('blog-post-count');
-  if (!count) return;
-
-  try {
-    const { blogPosts } = await import('./blog-data.js');
-    count.textContent = `(${blogPosts.length})`;
-  } catch (error) {
-    console.warn('Failed to load blog posts count:', error);
-  }
-}
-
 export function initPortfolioFeatureUpgrades() {
   initHeroRoleFlip();
   initHeroLocalTimes();
-  initBlogPostCount();
+  const count = document.getElementById('blog-post-count');
+  if (count) count.textContent = `(${BLOG_POST_COUNT})`;
 }

@@ -4,6 +4,7 @@ import { dirname, resolve, join, relative } from 'path';
 import { mkdir, readdir, stat, readFile, writeFile } from 'fs/promises';
 import { execSync } from 'child_process';
 import { transform } from 'esbuild';
+import { blogCards, retiredBlogPosts } from '../../src/js/modules/blog-cards.js';
 import { blogPosts } from '../../src/js/modules/blog-data.js';
 import { changelogEntries, getChangelogUpdatedAt } from '../../src/js/data/changelog-entries.js';
 import { generateBlogPages } from './generate-blog-pages.mjs';
@@ -374,7 +375,7 @@ async function optimizeCopiedAssets(dir) {
         loader: extension === 'css' ? 'css' : 'js',
         legalComments: 'none',
         minify: true,
-        target: extension === 'css' ? 'es2020' : 'es2020',
+        target: 'es2020',
       });
 
       await writeFile(entryPath, result.code, 'utf8');
@@ -393,50 +394,36 @@ async function inlineThemeHead(distDir) {
     resolve(distDir, '404.html'),
   ];
 
-  const scriptsToInline = [
-    {
-      srcPattern: /<script\s+src="js\/core\/launch-intro\.js[^"]*"[^>]*><\/script>/g,
-      fileName: 'js/core/launch-intro.js',
-    },
-    {
-      srcPattern: /<script\s+src="js\/utils\/theme-head\.js[^"]*"[^>]*><\/script>/g,
-      fileName: 'js/utils/theme-head.js',
-    },
-    {
-      srcPattern: /<script\s+src="js\/utils\/liquid-glass-boot\.js[^"]*"[^>]*><\/script>/g,
-      fileName: 'js/utils/liquid-glass-boot.js',
-    },
-    {
-      srcPattern: /<script\s+src="js\/utils\/perf-audit-head\.js[^"]*"[^>]*><\/script>/g,
-      fileName: 'js/utils/perf-audit-head.js',
-    },
-    {
-      srcPattern: /<script\s+src="js\/utils\/perf-audit-flag\.js[^"]*"[^>]*><\/script>/g,
-      fileName: 'js/utils/perf-audit-flag.js',
-    },
-  ];
-
-  for (const script of scriptsToInline) {
-    const scriptPath = resolve(distDir, script.fileName);
-    if (await pathExists(scriptPath)) {
-      let content = await readFile(scriptPath, 'utf8');
-      try {
-        const minified = await transform(content, { minify: true });
-        content = minified.code.trim();
-      } catch (err) {
-        console.warn(`⚠️ Failed to minify ${script.fileName}:`, err);
-      }
-
-      for (const pagePath of pages) {
-        if (await pathExists(pagePath)) {
-          let html = await readFile(pagePath, 'utf8');
-          html = html.replace(script.srcPattern, `<script>${content}</script>`);
-          await writeFile(pagePath, html, 'utf8');
-        }
-      }
-      console.log(`📥 Inlined minified ${script.fileName} into shell HTML pages`);
+  const inlineScripts = new Map();
+  for (const file of [
+    'js/core/launch-intro.js',
+    'js/utils/theme-head.js',
+    'js/utils/liquid-glass-boot.js',
+    'js/utils/perf-audit-head.js',
+    'js/utils/perf-audit-flag.js',
+  ]) {
+    const path = resolve(distDir, file);
+    if (!(await pathExists(path))) continue;
+    let content = await readFile(path, 'utf8');
+    try {
+      content = (await transform(content, { minify: true })).code.trim();
+    } catch (err) {
+      console.warn(`Failed to minify ${file}:`, err);
     }
+    inlineScripts.set(file, `<script>${content}</script>`);
   }
+
+  await Promise.all(
+    pages.map(async page => {
+      if (!(await pathExists(page))) return;
+      const html = await readFile(page, 'utf8');
+      const next = html.replace(
+        /<script\s+src="([^"?]+)(?:\?[^"]*)?"[^>]*><\/script>/g,
+        (tag, file) => inlineScripts.get(file) ?? tag
+      );
+      if (html !== next) await writeFile(page, next, 'utf8');
+    })
+  );
 }
 
 async function build() {
@@ -455,6 +442,12 @@ async function build() {
   // Use content-copy (not fs.cp) to avoid EPERM on macOS provenance attributes
   console.log('📂 Copying src/ → dist/ ...');
   await copyDirContent(srcDir, distDir);
+  await writeFile(
+    resolve(distDir, 'js/modules/blog-cards.js'),
+    `export const blogCards = ${JSON.stringify(blogCards)};
+export const retiredBlogPosts = ${JSON.stringify(retiredBlogPosts)};
+`
+  );
 
   // GitHub Pages runs Jekyll by default, which ignores dotdirs like `.well-known`.
   // An empty `.nojekyll` disables Jekyll so security.txt and other agent files ship.
@@ -490,8 +483,7 @@ async function build() {
   console.log(`🔖 Cache-bust version: ${version}`);
   await cacheBustJsModules(distDir, version);
 
-  await addCacheBusting(distDir, version);
-  await minifyHtmlFiles(distDir);
+  await finalizeHtmlFiles(distDir, version);
 
   await Promise.all([
     generateBlogPages(distDir),
@@ -745,41 +737,7 @@ async function generateAgentMaps(distDir) {
   }
 }
 
-// Minify HTML files for better PageSpeed scores
-async function minifyHtmlFiles(dir) {
-  const entries = await readdir(dir, { withFileTypes: true, recursive: true });
-  const htmlFiles = [];
-
-  // Single iteration: filter and collect HTML files
-  for (const entry of entries) {
-    if (entry.isFile() && entry.name.endsWith('.html')) {
-      htmlFiles.push(entry);
-    }
-  }
-
-  // Process all HTML files in parallel
-  await Promise.all(
-    htmlFiles.map(async entry => {
-      const filePath = join(entry.parentPath || dir, entry.name);
-      let content = await readFile(filePath, 'utf8');
-
-      // Basic HTML minification
-      content = content
-        // Remove HTML comments (except conditional comments)
-        .replace(/<!--(?![\s[]*if)[\s\S]*?-->/g, '')
-        // Collapse multiple spaces and tabs to a single space
-        .replace(/[ \t]+/g, ' ')
-        // Collapse multiple newlines to a single newline
-        .replace(/\r?\n\s*\r?\n/g, '\n');
-
-      await writeFile(filePath, content, 'utf8');
-      console.log(`📄 Minified ${relative(projectRoot, filePath)}`);
-    })
-  );
-}
-
-// Add cache busting query parameters to CSS and JS assets in HTML
-async function addCacheBusting(distDir, version) {
+async function finalizeHtmlFiles(distDir, version) {
   const appendVersion = rawPath => {
     if (!rawPath) return rawPath;
 
@@ -807,56 +765,43 @@ async function addCacheBusting(distDir, version) {
     return hash ? `${nextPath}#${hash}` : nextPath;
   };
 
-  // Recursively collect all HTML files in distDir
-  async function getHtmlFiles(dir) {
-    const entries = await readdir(dir, { withFileTypes: true });
-    const files = [];
-    for (const entry of entries) {
-      const fullPath = resolve(dir, entry.name);
-      if (entry.isDirectory()) {
-        files.push(...(await getHtmlFiles(fullPath)));
-      } else if (entry.isFile() && entry.name.endsWith('.html')) {
-        files.push(fullPath);
-      }
-    }
-    return files;
-  }
-
-  const allHtmlFiles = await getHtmlFiles(distDir);
-
+  const entries = await readdir(distDir, { withFileTypes: true, recursive: true });
+  const pages = entries.filter(entry => entry.isFile() && entry.name.endsWith('.html'));
   await Promise.all(
-    allHtmlFiles.map(async htmlFile => {
-      if (await pathExists(htmlFile)) {
-        let content = await readFile(htmlFile, 'utf8');
+    pages.map(async entry => {
+      const htmlFile = join(entry.parentPath, entry.name);
+      let content = await readFile(htmlFile, 'utf8');
 
-        // Add cache busting to CSS, JS, and data-href lazy styles
-        content = content.replace(
-          /(href|src|data-href)="([^"]+)"/g,
-          (match, attr, rawPath) => `${attr}="${appendVersion(rawPath)}"`
-        );
+      // Add cache busting to CSS, JS, and data-href lazy styles
+      content = content.replace(
+        /(href|src|data-href)="([^"]+)"/g,
+        (match, attr, rawPath) => `${attr}="${appendVersion(rawPath)}"`
+      );
 
-        // Dynamic/static imports inside inline <script> blocks (not covered by href/src).
-        content = content.replace(
-          /(import\(\s*['"])([^'"\n]+?\.js)(?:\?[^'"]*)?(['"]\s*\))/g,
-          (match, prefix, modPath, suffix) => `${prefix}${modPath}?v=${version}${suffix}`
-        );
-        content = content.replace(
-          /((?:import|from)\s*['"])([^'"\n]+?\.js)(?:\?[^'"]*)?(['"])/g,
-          (match, prefix, modPath, suffix) => {
-            if (/^(?:https?:)?\/\//i.test(modPath) || modPath.startsWith('data:')) return match;
-            return `${prefix}${modPath}?v=${version}${suffix}`;
-          }
-        );
+      // Dynamic/static imports inside inline <script> blocks (not covered by href/src).
+      content = content.replace(
+        /(import\(\s*['"])([^'"\n]+?\.js)(?:\?[^'"]*)?(['"]\s*\))/g,
+        (match, prefix, modPath, suffix) => `${prefix}${modPath}?v=${version}${suffix}`
+      );
+      content = content.replace(
+        /((?:import|from)\s*['"])([^'"\n]+?\.js)(?:\?[^'"]*)?(['"])/g,
+        (match, prefix, modPath, suffix) => {
+          if (/^(?:https?:)?\/\//i.test(modPath) || modPath.startsWith('data:')) return match;
+          return `${prefix}${modPath}?v=${version}${suffix}`;
+        }
+      );
 
-        // Keep static asset paths repo-relative for GitHub Pages deployments.
-        content = content.replace(
-          /(href|src|data-href)="\/(assets|js)\//g,
-          (match, attr, folder) => `${attr}="${folder}/`
-        );
+      // Keep static asset paths repo-relative for GitHub Pages deployments.
+      content = content.replace(
+        /(href|src|data-href)="\/(assets|js)\//g,
+        (match, attr, folder) => `${attr}="${folder}/`
+      );
 
-        await writeFile(htmlFile, content);
-        console.log(`🔄 Added cache busting to ${relative(distDir, htmlFile)}`);
-      }
+      content = content
+        .replace(/<!--(?![\s[]*if)[\s\S]*?-->/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\r?\n\s*\r?\n/g, '\n');
+      await writeFile(htmlFile, content);
     })
   );
 }

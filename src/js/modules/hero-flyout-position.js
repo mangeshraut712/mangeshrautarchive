@@ -107,7 +107,7 @@
     flyout.style.left = `${left}px`;
     flyout.style.top = `${top}px`;
 
-    const maxHeight = Math.max(140, viewportH - MARGIN - top);
+    const maxHeight = Math.max(0, viewportH - MARGIN - top);
     if (isReach) {
       flyout.style.maxHeight = `${Math.round(maxHeight)}px`;
       flyout.style.overflow = 'auto';

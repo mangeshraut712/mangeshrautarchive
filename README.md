@@ -125,6 +125,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 
 ### 5.1 Coding agent and purpose
 
+Portfolio performance and regression properties (2026-12-04). GPT-6 / Codex deferred full article bodies, reduced build file operations and repeated music-shelf renders, and verified the flyout placement bounds. Exact model variant, reasoning mode and token usage are unavailable.
+
 Minimatch security update (2026-12-02): Grok Bot lifts the minimatch override to ^11.0.7 and re-resolves the lockfile so the advisory on minimatch <= 11.0.6 no longer applies to the lint and build tooling. Exact model variant, reasoning mode, and token usage: unavailable.
 
 Token comparison (2026-12-02): Grok Bot makes the session, monitor, realtime and integration token checks compare UTF-8 bytes through one `secure_compare` helper, so a non-ASCII token header returns 403 instead of a 500. Exact model variant, reasoning mode, and token usage: unavailable.

@@ -212,3 +212,39 @@ test('tab favicon tracks system theme independently of the page theme', async ({
     await expect(icon).toHaveAttribute('href', /favicon-light-20261101b\.png$/);
   }
 });
+
+test('repeated track payloads preserve shelf nodes and track changes refresh them', async ({
+  page,
+}) => {
+  await gotoSiteReady(page, '/');
+  await page.waitForFunction(() => window.lastFmService?.currently?.recentContainer);
+  const results = await page.evaluate(() => {
+    const music = window.lastFmService;
+    const shelf = music.currently.recentContainer;
+    const records = [];
+    for (const [name, artist] of [
+      ['a|b', 'c'],
+      ['a', 'b|c'],
+      ['🎵', 'Artist'],
+    ]) {
+      for (const playing of [true, false]) {
+        const track = {
+          name,
+          artist: { '#text': artist },
+          '@attr': { nowplaying: String(playing) },
+        };
+        music.applyRecentPayload({ tracks: [track] }, 'test');
+        const node = shelf.firstElementChild;
+        music.applyRecentPayload({ tracks: [structuredClone(track)] }, 'test');
+        records.push(
+          node === shelf.firstElementChild &&
+            node.querySelector('h4').textContent === name &&
+            node.querySelector('p').textContent === artist &&
+            node.classList.contains('is-now-playing') === playing
+        );
+      }
+    }
+    return records;
+  });
+  expect(results).toEqual(Array(6).fill(true));
+});

@@ -36,14 +36,23 @@ test('journal search matches the visible excerpt and category on an article card
   page,
 }) => {
   await page.goto(`${base.replace(/\/$/, '')}/blog/`);
-  const card = page.locator('[data-id="openrouter-ai-usb-hub-routing-2026"]');
+  const cards = page.locator('#blog-posts-container .blog-card');
   const search = page.getByLabel('Search the journal');
-  await expect(card.locator('.blog-summary')).toContainText('beauty contest');
-  await expect(card.locator('.blog-kicker')).toHaveText('Model gateways');
-
-  for (const query of ['beauty contest', 'Model gateways']) {
-    await search.fill(query);
-    await expect(card).toBeVisible();
+  const examples = await cards.evaluateAll(elements =>
+    elements.map(card => ({
+      id: card.dataset.id,
+      queries: ['.blog-title', '.blog-summary', '.blog-kicker'].map(selector =>
+        card.querySelector(selector).textContent.trim()
+      ),
+    }))
+  );
+  expect(examples.length).toBeGreaterThan(0);
+  for (const { id, queries } of examples) {
+    for (const query of queries) {
+      expect(query.length).toBeGreaterThan(0);
+      await search.fill(query);
+      await expect(page.locator(`.blog-card[data-id="${id}"]`)).toBeVisible();
+    }
   }
 
   await expect(page.locator('.blog-card[data-search*="undefined"]')).toHaveCount(0);

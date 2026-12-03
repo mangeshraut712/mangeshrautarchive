@@ -54,6 +54,21 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-04-defer-article-bodies',
+    date: '2026-12-04',
+    type: 'improvement',
+    title: 'Load full journal text on demand',
+    summary:
+      'Homepage cards load a compact article catalogue. Full-text search fetches article bodies on demand, and repeated music polls preserve the shelf while playback is unchanged.',
+    tags: ['performance', 'blog'],
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose:
+      'Reduce initial article downloads and build work, and verify playback, journal search and panel geometry.',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-12-04-live-music-feed',
     date: '2026-12-04',
     type: 'fix',

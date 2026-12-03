@@ -15,7 +15,7 @@ import { sitePath } from '../utils/site-base.js';
 import { isAllowedAgenticMatch } from '../chatbot/agentic-intent.js';
 import { forceDownloadFile } from './resume-dropdown.js';
 import { privacyDashboard } from './privacy-dashboard.js';
-import { blogPosts, retiredBlogPosts } from './blog-data.js';
+import { blogCards, retiredBlogPosts } from './blog-cards.js';
 
 export class AgenticActionHandler {
   constructor() {
@@ -438,6 +438,7 @@ export class AgenticActionHandler {
               return { success: false, message: 'Enter a search query of 1–120 characters.' };
             }
             const needle = query.toLocaleLowerCase();
+            const { blogPosts } = await import('./blog-data.js');
             const results = blogPosts
               .filter(post =>
                 [post.title, post.summary, ...(post.tags || []), post.content]
@@ -1011,33 +1012,33 @@ export class AgenticActionHandler {
       rawQuery.includes('iphone duo') ||
       rawQuery.includes('iphone 18')
     ) {
-      matchedPost = blogPosts.find(p => p.id === 'apple-september-event-2026');
+      matchedPost = blogCards.find(p => p.id === 'apple-september-event-2026');
     } else if (
       rawQuery.includes('devday') ||
       rawQuery.includes('openai') ||
       rawQuery.includes('sol') ||
       rawQuery.includes('gpt-6')
     ) {
-      matchedPost = blogPosts.find(p => p.id === 'openai-devday-2026');
+      matchedPost = blogCards.find(p => p.id === 'openai-devday-2026');
     } else if (rawQuery.includes('openrouter') || rawQuery.includes('usb hub')) {
-      matchedPost = blogPosts.find(p => p.id === 'openrouter-ai-usb-hub-routing-2026');
+      matchedPost = blogCards.find(p => p.id === 'openrouter-ai-usb-hub-routing-2026');
     } else if (rawQuery.includes('grok')) {
       matchedPost =
-        blogPosts.find(p => p.id === 'grok-4-5-grok-build-open-source-2026') ||
-        blogPosts.find(p => p.id === 'grok-x-algorithm-systems-2026');
+        blogCards.find(p => p.id === 'grok-4-5-grok-build-open-source-2026') ||
+        blogCards.find(p => p.id === 'grok-x-algorithm-systems-2026');
     } else if (rawQuery.includes('vulcan') || rawQuery.includes('razorpay')) {
-      matchedPost = blogPosts.find(p => p.id === 'razorpay-vulcan-payments-foundation-model');
+      matchedPost = blogCards.find(p => p.id === 'razorpay-vulcan-payments-foundation-model');
     } else if (rawQuery.includes('tap to pay') || rawQuery.includes('upi')) {
       matchedPost =
-        blogPosts.find(p => p.id === 'apple-september-event-2026') ||
+        blogCards.find(p => p.id === 'apple-september-event-2026') ||
         retiredBlogPosts.find(p => p.id === 'upi-tap-to-pay-and-2026-payment-architecture');
     }
 
     if (!matchedPost) {
       matchedPost =
-        blogPosts.find(p => p.id === rawQuery || p.id.toLowerCase().includes(rawQuery)) ||
-        blogPosts.find(p => p.title.toLowerCase().includes(rawQuery)) ||
-        blogPosts.find(p => (p.tags || []).some(t => t.toLowerCase().includes(rawQuery))) ||
+        blogCards.find(p => p.id === rawQuery || p.id.toLowerCase().includes(rawQuery)) ||
+        blogCards.find(p => p.title.toLowerCase().includes(rawQuery)) ||
+        blogCards.find(p => (p.tags || []).some(t => t.toLowerCase().includes(rawQuery))) ||
         retiredBlogPosts.find(p => p.id === rawQuery || p.id.toLowerCase().includes(rawQuery));
     }
 

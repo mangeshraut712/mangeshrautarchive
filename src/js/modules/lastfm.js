@@ -1042,18 +1042,6 @@ class LastFmService {
     return [];
   }
 
-  buildShelfSignature(tracks = []) {
-    return tracks
-      .map(track => {
-        const name = track?.name || '';
-        const artist = this.getArtistName(track);
-        const np = track?.['@attr']?.nowplaying === 'true' ? '1' : '0';
-        const art = track?.resolved_artwork || '';
-        return `${np}|${name}|${artist}|${art}`;
-      })
-      .join('||');
-  }
-
   isApiHostCoolingDown() {
     try {
       const until = Number(sessionStorage.getItem(API_HOST_DEAD_UNTIL_KEY) || 0);
@@ -1100,8 +1088,8 @@ class LastFmService {
     }
 
     const listenNow = this.normalizeListenNow(payload, tracks);
-    const signature = this.buildShelfSignature(tracks);
-    const unchanged = signature === this._shelfSignature && this.cachedTracks?.length;
+    const signature = JSON.stringify(tracks);
+    const unchanged = signature === this._shelfSignature;
     this.cachedTracks = tracks;
     this.cachedListenNow = listenNow;
     this.persistLocalCache(tracks, listenNow);
@@ -1109,7 +1097,7 @@ class LastFmService {
 
     this._shelfSignature = signature;
     this.updateHero(tracks[0]);
-    this.updateCurrently(tracks);
+    if (!unchanged) this.updateCurrently(tracks);
     this.updateListenNowMini(listenNow);
 
     analytics?.track?.('music_loaded', {

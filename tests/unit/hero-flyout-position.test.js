@@ -76,3 +76,28 @@ test('closing one flyout keeps the music row covered while the other remains ope
   context.clearHeroFlyoutLayout(flyout);
   assert.equal(slot.classList.contains('is-flyout-covered'), true);
 });
+
+test('reach flyout height fits the available space for every generated viewport and slot', () => {
+  const { context, flyout, anchor } = setup();
+  flyout.id = 'reach-flyout';
+  flyout.querySelector = () => null;
+  for (let height = 28; height <= 900; height += 7) {
+    context.window.innerHeight = height;
+    for (const slotTop of [-50, 0, height / 2, height, height + 50]) {
+      context.document.querySelector = () => ({
+        classList: classList(),
+        getBoundingClientRect: () => ({ top: slotTop, width: 300, height: 100 }),
+      });
+      for (const panelHeight of [60, 90, 180, 360]) {
+        flyout.offsetHeight = panelHeight;
+        context.positionHeroFlyout({ flyout, anchor });
+        const top = parseFloat(flyout.style.top);
+        const cap = parseFloat(flyout.style.maxHeight);
+        assert.ok(
+          top >= 14 && cap >= 0 && top + cap <= height - 14,
+          JSON.stringify({ height, slotTop, panelHeight, top, cap })
+        );
+      }
+    }
+  }
+});

@@ -1,4 +1,4 @@
-import { blogPosts } from './blog-data.js';
+import { blogCards } from './blog-cards.js';
 import { caseStudies } from './case-studies-data.js';
 import { sitePath } from '../utils/site-base.js';
 
@@ -513,7 +513,7 @@ class PortfolioSearch {
   }
 
   indexBlogPosts() {
-    blogPosts.forEach(post => {
+    blogCards.forEach(post => {
       this.addSearchableEntry({
         title: post.title,
         description: post.readerPromise || post.summary,

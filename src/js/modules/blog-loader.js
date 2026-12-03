@@ -1,4 +1,4 @@
-import { blogPosts, getBlogPostImage, getBlogPostImageFit, retiredBlogPosts } from './blog-data.js';
+import { blogCards, retiredBlogPosts } from './blog-cards.js';
 import { escapeHTML as escapeHtmlShared } from '../utils/escape-html.js';
 import { sitePath } from '../utils/site-base.js';
 
@@ -25,7 +25,7 @@ class BlogLoader {
   syncPostCount() {
     const countEl = document.getElementById('blog-post-count');
     if (countEl) {
-      countEl.textContent = `(${blogPosts.length})`;
+      countEl.textContent = `(${blogCards.length})`;
     }
   }
 
@@ -55,7 +55,7 @@ class BlogLoader {
   bindDeepLinks() {
     // Preserve shared preview URLs while taking readers to the full article.
     const openFullArticle = id => {
-      const post = [...blogPosts, ...retiredBlogPosts].find(item => item.id === id);
+      const post = [...blogCards, ...retiredBlogPosts].find(item => item.id === id);
       if (!post) return;
       window.location.assign(sitePath(`/blog/${encodeURIComponent(post.id)}.html`));
     };
@@ -79,7 +79,7 @@ class BlogLoader {
   }
 
   renderPosts() {
-    const sortedPosts = blogPosts.toSorted(
+    const sortedPosts = blogCards.toSorted(
       (a, b) => new Date(b.date) - new Date(a.date) || b.id.localeCompare(a.id)
     );
 
@@ -92,11 +92,11 @@ class BlogLoader {
           .map(tag => `<span class="blog-topic-pill">${this.escapeHTML(tag)}</span>`)
           .join('');
         const kicker = post.kicker || 'Field notes';
-        const image = sitePath(`/${getBlogPostImage(post)}`);
+        const image = sitePath(`/${post.image}`);
 
         return `
             <article class="blog-card blog-card--editorial ${index === 0 ? 'blog-card--featured-home' : 'blog-card--recent-home'}" data-id="${post.id}" aria-label="${this.escapeHTML(post.title)}">
-                <a class="blog-card-media blog-media--${getBlogPostImageFit(post)}" href="${fullHref}" aria-label="Read ${this.escapeHTML(post.title)}">
+                <a class="blog-card-media blog-media--${post.imageFit}" href="${fullHref}" aria-label="Read ${this.escapeHTML(post.title)}">
                   <img src="${image}" alt="" width="1600" height="900" loading="lazy" decoding="async" />
                   <span class="blog-card-media-shine" aria-hidden="true"></span>
                   ${index === 0 ? '<span class="blog-card-feature-label">Latest field note</span>' : ''}
