@@ -258,8 +258,10 @@ class PortfolioAnalyticsStore:
         if is_homepage:
             commands.append(["INCR", "portfolio:reach:homepage:total"])
 
+        # Refresh the session TTL on every hit (a sliding window, like the file backend), so an
+        # active visitor is not counted as a new unique visitor 30 minutes after their first view.
+        commands.insert(0, ["SETEX", session_key, str(self._session_ttl_seconds), "1"])
         if is_new_session:
-            commands.insert(0, ["SETEX", session_key, str(self._session_ttl_seconds), "1"])
             commands.append(["INCR", "portfolio:reach:visitors:unique"])
 
         await self._redis_pipeline(commands)

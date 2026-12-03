@@ -127,8 +127,9 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 
 Minimatch security update (2026-12-02): Grok Bot lifts the minimatch override to ^11.0.7 and re-resolves the lockfile so the advisory on minimatch <= 11.0.6 no longer applies to the lint and build tooling. Exact model variant, reasoning mode, and token usage: unavailable.
 
-
 Token comparison (2026-12-02): Grok Bot makes the session, monitor, realtime and integration token checks compare UTF-8 bytes through one `secure_compare` helper, so a non-ASCII token header returns 403 instead of a 500. Exact model variant, reasoning mode, and token usage: unavailable.
+
+Analytics sessions (2026-12-02): Grok Bot makes the Redis analytics store renew the 30-minute session TTL on every hit and count a unique visitor only when the session is new, so active visitors are not recounted. Exact model variant, reasoning mode, and token usage: unavailable.
 
 Contribution graph boot (2026-11-25): Grok 4.7 in Cursor stops #projects hash-alignment retries from yanking an in-section scroll back to the heading before the contribution graph boots, and rechecks graph visibility on scroll. Exact model variant, reasoning mode, and token usage: unavailable.
 

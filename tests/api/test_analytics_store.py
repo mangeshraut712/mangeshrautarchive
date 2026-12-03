@@ -49,3 +49,40 @@ def test_first_seen_uses_oldest_daily_view():
     metrics = store._metrics_from_data(data, persistent=True)
 
     assert metrics["portfolio_age_days"] >= 40
+
+
+def test_redis_session_ttl_is_refreshed_on_every_visit(monkeypatch):
+    import asyncio
+
+    store = PortfolioAnalyticsStore()
+    sent = []
+    existing_sessions = set()
+
+    async def fake_pipeline(commands):
+        sent.append(commands)
+        results = []
+        for command in commands:
+            if command[0] == "EXISTS":
+                results.append(1 if command[1] in existing_sessions or command[1].endswith("first_seen") else 0)
+            else:
+                results.append(1)
+            if command[0] == "SETEX":
+                existing_sessions.add(command[1])
+        return results
+
+    async def fake_metrics():
+        return {}
+
+    monkeypatch.setattr(store, "_redis_pipeline", fake_pipeline)
+    monkeypatch.setattr(store, "get_metrics", fake_metrics)
+
+    asyncio.run(store._track_visit_redis("abc", "/", True))
+    asyncio.run(store._track_visit_redis("abc", "/", True))
+
+    visit_commands = [batch for batch in sent if any(c[0] == "INCR" for c in batch)]
+    assert len(visit_commands) == 2
+    for batch in visit_commands:
+        assert any(c[0] == "SETEX" and c[1].endswith(":abc") for c in batch)
+    # Only the first visit counts a unique visitor.
+    unique = [c for batch in visit_commands for c in batch if c == ["INCR", "portfolio:reach:visitors:unique"]]
+    assert len(unique) == 1
