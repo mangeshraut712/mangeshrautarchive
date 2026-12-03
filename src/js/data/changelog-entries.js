@@ -54,6 +54,22 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-04-live-music-feed',
+    date: '2026-12-04',
+    type: 'fix',
+    title: 'Restore the live music card',
+    summary:
+      'A public latest-track feed supplies the current or last song when the primary Last.fm request fails.',
+    tags: ['api'],
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose: 'Restore live playback updates on the portfolio.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-11-28-visible-journal-search',
     date: '2026-11-28',
     type: 'fix',
