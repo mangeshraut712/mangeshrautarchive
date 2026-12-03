@@ -1392,19 +1392,8 @@ async function handleMusicRecent(url, env, cors) {
   const user = url.searchParams.get('user') || env.LASTFM_USERNAME || 'mbr63';
   const limit = Math.min(20, Math.max(1, Number(url.searchParams.get('limit') || 10)));
   const key = (env.LASTFM_API_KEY || '').trim();
-  if (!key) {
-    return json(
-      {
-        success: false,
-        error: 'LASTFM_API_KEY not configured on worker',
-        recenttracks: { track: [] },
-        listen_now: buildListenNowMeta(user, []),
-      },
-      200,
-      cors
-    );
-  }
   try {
+    if (!key) throw new Error('Last.fm key unavailable');
     const qs = new URLSearchParams({
       method: 'user.getrecenttracks',
       user,
@@ -1417,15 +1406,46 @@ async function handleMusicRecent(url, env, cors) {
       fetchLastfmTopArtists(user, key).catch(() => []),
     ]);
     if (!res.ok) {
-      return json({ success: false, error: `Last.fm HTTP ${res.status}` }, 502, cors);
+      throw new Error(`Last.fm HTTP ${res.status}`);
     }
     const data = await res.json();
+    if (data?.error) throw new Error('Last.fm returned an API error');
     const enriched = await enrichRecentTracksWithArtwork(data, key);
     const tracks = normalizeRecentTracks(enriched);
     enriched.listen_now = buildListenNowMeta(user, tracks, topArtists);
     return json({ ...enriched, host: 'cloudflare-worker', success: true }, 200, cors);
   } catch (e) {
-    console.error('Last.fm request failed', e?.message || e);
+    // Only the public username is sent to the independent latest-song feed.
+    // A fallback response contains one real play, so leave weekly statistics empty.
+    if (user === (env.LASTFM_USERNAME || 'mbr63')) {
+      try {
+        const latest = await fetch(
+          `https://lastfm-last-played.biancarosa.com.br/${encodeURIComponent(user)}/latest-song`,
+          { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 15, '400-599': 0 } } }
+        );
+        const track = latest.ok ? (await latest.json()).track : null;
+        if (typeof track?.name === 'string' && track.name && track.artist?.['#text']) {
+          const { name, artist, album, image, date, '@attr': attributes } = track;
+          return json(
+            {
+              success: true,
+              source: 'latest-song',
+              host: 'cloudflare-worker',
+              recenttracks: { track: [{ name, artist, album, image, date, '@attr': attributes }] },
+              listen_now: {
+                profile_url: `https://www.last.fm/user/${encodeURIComponent(user)}`,
+                top_artists: [],
+                week_bins: [],
+              },
+            },
+            200,
+            cors
+          );
+        }
+      } catch {
+        // Both sources are unavailable.
+      }
+    }
     return json({ success: false, error: 'Music service is temporarily unavailable.' }, 502, cors);
   }
 }
