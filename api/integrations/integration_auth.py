@@ -3,6 +3,7 @@ from typing import Optional
 
 from fastapi import HTTPException, Request
 
+from api.config import secure_compare
 from api.integrations.oauth_state import verify_connect_auth_token
 
 
@@ -56,9 +57,7 @@ def require_integration_admin(request: Request) -> None:
 
 
 def hmac_compare(left: str, right: str) -> bool:
-    from api.config import secure_compare
-
-    return secure_compare(left, right)
+    return bool(left and right) and secure_compare(left, right)
 
 
 def verify_oauth_connect_access(

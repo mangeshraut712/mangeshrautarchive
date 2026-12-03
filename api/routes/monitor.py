@@ -8,6 +8,7 @@ from typing import Any, Awaitable, Callable, Optional, Dict
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from api.config import secure_compare
 from api.monitoring import system_monitor, EventType
 from api.platform_health import collect_platform_health
 
@@ -103,8 +104,6 @@ def _tokens_match(provided: str, expected: str) -> bool:
     """Constant-time compare; unequal lengths are a mismatch (never raise)."""
     if not provided or not expected or len(provided) != len(expected):
         return False
-    from api.config import secure_compare
-
     return secure_compare(provided, expected)
 
 
