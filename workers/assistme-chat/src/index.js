@@ -1392,6 +1392,19 @@ async function handleMusicRecent(url, env, cors) {
   const user = url.searchParams.get('user') || env.LASTFM_USERNAME || 'mbr63';
   const limit = Math.min(20, Math.max(1, Number(url.searchParams.get('limit') || 10)));
   const key = (env.LASTFM_API_KEY || '').trim();
+  const portfolioUser = env.LASTFM_USERNAME || 'mbr63';
+  if (!key && user !== portfolioUser) {
+    return json(
+      {
+        success: false,
+        error: 'LASTFM_API_KEY not configured on worker',
+        recenttracks: { track: [] },
+        listen_now: buildListenNowMeta(user, []),
+      },
+      200,
+      cors
+    );
+  }
   try {
     if (!key) throw new Error('Last.fm key unavailable');
     const qs = new URLSearchParams({
@@ -1414,17 +1427,26 @@ async function handleMusicRecent(url, env, cors) {
     const tracks = normalizeRecentTracks(enriched);
     enriched.listen_now = buildListenNowMeta(user, tracks, topArtists);
     return json({ ...enriched, host: 'cloudflare-worker', success: true }, 200, cors);
-  } catch (e) {
+  } catch {
     // Only the public username is sent to the independent latest-song feed.
     // A fallback response contains one real play, so leave weekly statistics empty.
-    if (user === (env.LASTFM_USERNAME || 'mbr63')) {
+    if (user === portfolioUser) {
       try {
         const latest = await fetch(
           `https://lastfm-last-played.biancarosa.com.br/${encodeURIComponent(user)}/latest-song`,
-          { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 15, '400-599': 0 } } }
+          {
+            signal: AbortSignal.timeout(3000),
+            cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 15, '400-599': 0 } },
+          }
         );
         const track = latest.ok ? (await latest.json()).track : null;
-        if (typeof track?.name === 'string' && track.name && track.artist?.['#text']) {
+        if (
+          typeof track?.name === 'string' &&
+          track.name &&
+          typeof track.artist?.['#text'] === 'string' &&
+          track.artist['#text']
+        ) {
+          // Currently playing tracks have no scrobble date. Artwork is optional.
           const { name, artist, album, image, date, '@attr': attributes } = track;
           return json(
             {
@@ -1442,8 +1464,9 @@ async function handleMusicRecent(url, env, cors) {
             cors
           );
         }
+        console.warn('Latest-song feed returned no usable track', latest.status);
       } catch {
-        // Both sources are unavailable.
+        console.warn('Latest-song feed request or JSON parsing failed');
       }
     }
     return json({ success: false, error: 'Music service is temporarily unavailable.' }, 502, cors);
