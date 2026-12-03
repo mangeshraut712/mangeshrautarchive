@@ -59,7 +59,7 @@ export const changelogEntries = [
     type: 'fix',
     title: 'Restore the live music card',
     summary:
-      'A public latest-track feed supplies the current or last song when the primary Last.fm request fails.',
+      'A public latest-track feed supplies the current or last song when the primary Last.fm request fails. Featured tracks and cached plays have distinct playback labels.',
     tags: ['api'],
     model: 'GPT-6 / Codex',
     ide: 'Codex',

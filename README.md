@@ -136,7 +136,7 @@ Contribution graph boot (2026-11-25): Grok 4.7 in Cursor stops #projects hash-al
 Published test counts (2026-11-25): Grok 4.7 in Cursor replaces the stale 211/212/213 API and 15/18/20 critical-journey figures on Uses, Monitor, and the AssistMe prompt with the collected totals: 235 pytest tests and 40 critical browser journeys. Exact model variant, reasoning mode, and token usage: unavailable.
 Sanitizer update (2026-11-27): GLM-5.4 in Cursor moves the HTML sanitizer to the DOMPurify 3.5.0 security release (SAFE_FOR_TEMPLATES bypasses, IN_PLACE fail-closed gaps, a hook-attribute crash), raises isomorphic-dompurify to 4.9.0, lifts the dompurify override from 3.4.17 to 3.5.0, and rebuilds the vendored rich-markdown bundle. Exact model variant, reasoning mode, and token usage: unavailable.
 
-Music feed repair (2026-12-04): GPT-6 / Codex restored a public latest-track fallback for the portfolio music card when its authenticated Last.fm request fails. Exact model variant, reasoning mode, and token usage: unavailable.
+Music feed repair (2026-12-04): GPT-6 / Codex restored a public latest-track fallback for the portfolio music card when its authenticated Last.fm request fails. Curated songs are labeled as featured, and the live badge waits for a fresh playback response on page load. Exact model variant, reasoning mode, and token usage: unavailable.
 
 Journal search (2026-11-28): GPT-6 / Codex indexes the excerpt and category shown on archive cards so search matches visible reader copy without indexing missing fields as the text `undefined`. Exact model variant, reasoning mode, and token usage: unavailable.
 

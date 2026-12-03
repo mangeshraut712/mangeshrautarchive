@@ -1003,6 +1003,11 @@ class LastFmService {
         return false;
       }
 
+      // Older releases could persist the curated shelf as listening history.
+      if (JSON.stringify(tracks) === JSON.stringify(CURATED_FALLBACK_TRACKS)) return false;
+      for (const track of tracks) {
+        if (track?.['@attr']) delete track['@attr'].nowplaying;
+      }
       this.cachedTracks = tracks;
       this.cachedListenNow = this.normalizeListenNow(parsed, tracks);
       this.updateHero(tracks[0]);
@@ -1285,36 +1290,6 @@ class LastFmService {
       return;
     }
 
-    // Curated fallback: ensure hero card and Currently shelf NEVER show an empty void or placeholder
-    const fallbackPayload = {
-      recenttracks: {
-        track: CURATED_FALLBACK_TRACKS,
-        '@attr': {
-          user: this.USERNAME,
-          total: String(CURATED_FALLBACK_TRACKS.length),
-          page: '1',
-          perPage: String(CURATED_FALLBACK_TRACKS.length),
-          totalPages: '1',
-        },
-      },
-      listen_now: {
-        profile_url: this.buildLastFmProfileUrl(),
-        top_artists: [
-          { name: 'Harshit Saxena', playcount: '14' },
-          { name: 'Madan Mohan', playcount: '12' },
-          { name: 'Jal', playcount: '10' },
-          { name: 'A.R. Rahman', playcount: '8' },
-          { name: 'Kailash Kher', playcount: '6' },
-        ],
-      },
-      source: 'curated-fallback',
-      success: true,
-    };
-
-    if (this.applyRecentPayload(fallbackPayload, 'curated-fallback')) {
-      return;
-    }
-
     this.showEmptyState();
   }
 
@@ -1349,6 +1324,7 @@ class LastFmService {
         this.stopAudioPreview();
       }
       this.currentPreviewUrl = '';
+      if (this.hero.previewTag) this.hero.previewTag.textContent = '30s Preview';
       this._currentTrackId = trackId;
       this.hero.albumArt.src = usableArtwork ? artwork : placeholder;
       this.updateAudioProgress(0, 30);
@@ -1361,7 +1337,11 @@ class LastFmService {
     this.hero.artistName.textContent = artistName;
     this.hero.artistName.title = artistName;
     if (this.hero.statusText) {
-      this.hero.statusText.textContent = isNowPlaying ? 'Now Playing' : 'Recently played';
+      this.hero.statusText.textContent = CURATED_FALLBACK_TRACKS.includes(track)
+        ? 'Featured track'
+        : isNowPlaying
+          ? 'Now Playing'
+          : 'Recently played';
     }
     if (this.hero.spotifyLink) {
       const spotifyUrl = this.buildSpotifySearchUrl(trackName, artistName);
@@ -1459,7 +1439,11 @@ class LastFmService {
       const fallback = this.getArtworkPlaceholder(trackName, artistName);
       const link = this.buildSpotifySearchUrl(trackName, artistName);
       const isNowPlaying = item.state === 'now-playing';
-      const badgeText = isNowPlaying ? 'Now Playing' : 'Recent';
+      const badgeText = CURATED_FALLBACK_TRACKS.includes(track)
+        ? 'Featured'
+        : isNowPlaying
+          ? 'Now Playing'
+          : 'Recent';
       const actionText = isNowPlaying ? 'Listen' : 'View';
       const actionIcon = isNowPlaying ? 'fa-play' : 'fa-arrow-up-right-from-square';
 
