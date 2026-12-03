@@ -1,12 +1,45 @@
 {
   "username": "mangeshraut712",
-  "lastSyncedAt": "2026-11-23T14:19:26.217Z",
-  "publicReposCount": 121,
-  "followersCount": 15,
+  "lastSyncedAt": "2026-11-30T15:08:23.989Z",
+  "publicReposCount": 143,
+  "followersCount": 16,
   "followingCount": 15,
   "totalStars": 15,
   "totalForks": 4,
   "repositories": [
+    {
+      "name": "openshift-s2i-workshop",
+      "fullName": "mangeshraut712/openshift-s2i-workshop",
+      "description": "A one-file PHP app that shows how Red Hat OpenShift builds and runs code with Source-to-Image (S2I) — no Dockerfile needed. Built for the GDG Pune OpenShift workshop.",
+      "url": "https://github.com/mangeshraut712/openshift-s2i-workshop",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "PHP",
+      "topics": [
+        "cloud-native",
+        "kubernetes",
+        "openshift",
+        "php",
+        "red-hat",
+        "s2i",
+        "source-to-image",
+        "workshop"
+      ],
+      "updatedAt": "2026-11-28T13:00:22Z"
+    },
+    {
+      "name": "bolsalon",
+      "fullName": "mangeshraut712/bolsalon",
+      "description": "Hindi voice-to-intake drafts for salon front desks. Wispr × Scaler Build for Bharat prototype.",
+      "url": "https://github.com/mangeshraut712/bolsalon",
+      "homepage": "https://bolsalon.vercel.app",
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "topics": [],
+      "updatedAt": "2026-11-28T06:57:36Z"
+    },
     {
       "name": "kohinoor-hair-salon",
       "fullName": "mangeshraut712/kohinoor-hair-salon",
@@ -172,47 +205,6 @@
       "language": "Python",
       "topics": [],
       "updatedAt": "2026-11-12T09:08:48Z"
-    },
-    {
-      "name": "Hindai",
-      "fullName": "mangeshraut712/Hindai",
-      "description": "Hind AI digital gurukul — interactive learning for Indic scriptures with local Gemma via Ollama (Next.js).",
-      "url": "https://github.com/mangeshraut712/Hindai",
-      "homepage": "https://mangeshraut712.github.io/Hindai/",
-      "stars": 0,
-      "forks": 0,
-      "language": "TypeScript",
-      "topics": [
-        "gemma4",
-        "hackathon",
-        "indian-philosophy",
-        "local-ai",
-        "nextjs",
-        "ollama",
-        "sanskrit",
-        "vedas"
-      ],
-      "updatedAt": "2026-11-12T09:04:41Z"
-    },
-    {
-      "name": "PicoTuri-EditJudge",
-      "fullName": "mangeshraut712/PicoTuri-EditJudge",
-      "description": "Research tool to evaluate text-guided image edits (Flask + React).",
-      "url": "https://github.com/mangeshraut712/PicoTuri-EditJudge",
-      "homepage": "https://mangeshraut712.github.io/PicoTuri-EditJudge/",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "topics": [
-        "computer-vision",
-        "evaluation",
-        "flask",
-        "image-editing",
-        "machine-learning",
-        "react",
-        "research"
-      ],
-      "updatedAt": "2026-11-12T09:04:36Z"
     }
   ]
 }
