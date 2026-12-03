@@ -42,6 +42,15 @@
   --theme-fab-gap: 12px;
   --card-border-rest: #e5e5ea;
   --card-border-hover: #0071e3;
+  --solid-surface-canvas: #ffffff;
+  --solid-surface-accent: #0071e3;
+}
+
+/* Shared html:root rules retain the specificity of html.dark and html:not(.dark).
+   Their colors follow the class even while data-theme is synchronizing. */
+html.dark {
+  --solid-surface-canvas: #000000;
+  --solid-surface-accent: #0a84ff;
 }
 
 @media (width <= 768px) {
@@ -293,7 +302,7 @@ html[data-theme='dark'] body.blog-standalone-page {
   -webkit-backdrop-filter: none !important;
 }
 
-html:not(.dark)
+html:root
   :is(
     .card,
     .experience-card,
@@ -395,119 +404,8 @@ html:not(.dark)
     #contact .merged-health-currently-card,
     .health-widget-container-spaced
   ) {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  background-image: none !important;
-  box-shadow: var(--ui-shadow-floating) !important;
-  border-radius: var(--theme-card-radius) !important;
-  border-width: 1px;
-  border-style: solid;
-}
-
-html.dark
-  :is(
-    .card,
-    .experience-card,
-    .experience-content,
-    .education-card,
-    .education-content,
-    .stat-card,
-    .blog-card,
-    .publication-card,
-    .award-card,
-    .recommendation-card,
-    .certification-card,
-    .showcase-project-card,
-    .about-highlight-card,
-    .about-text-card,
-    .about-card,
-    .contact-card,
-    .contact-form-card,
-    .newsletter-card,
-    .support-donation-card,
-    .media-card,
-    .currently-card,
-    .calendar-card,
-    .ios-widget-wrapper,
-    .legend-card,
-    .reminder-card,
-    .overview-card,
-    .doc-card,
-    .health-item,
-    .game-stat-card,
-    .game-info-card,
-    .skill-card,
-    .skill-badge,
-    .timeline-content,
-    .service-card,
-    .feature-card,
-    .testimonial-card,
-    .pricing-card,
-    .team-card,
-    .info-card,
-    .detail-card,
-    .summary-card,
-    .glass-card,
-    .overlay-card,
-    .panel,
-    .health-widget-container,
-    .monitor-summary-card,
-    .monitor-summary-panel,
-    .integration-owner-auth,
-    .ops-card,
-    .endpoint-card,
-    .travel-sidebar,
-    .place-guide-card,
-    .travel-filter-panel,
-    .sub-card,
-    .nested-card,
-    .vibe-stack-card,
-    .lg-glass-card,
-    .engineering-quality-overview,
-    .projects-activity-overview,
-    .project-xr-dialog,
-    .systems-evidence-card,
-    .systems-principle-card,
-    .eng-building-card,
-    .eng-design-card,
-    .systems-case-flow,
-    .systems-bench-row,
-    .systems-bento-tile,
-    .systems-metric-panel,
-    .systems-arch-stage,
-    .systems-flow-step,
-    .systems-hero-stat,
-    .eng-showcase-card,
-    .systems-timeline-block,
-    .systems-now-card,
-    .case-study-preview-card,
-    .reach-realtime-section,
-    .error-container,
-    #blog .blog-card,
-    body.blog-standalone-page .blog-card,
-    body.blog-standalone-page .blog-article-sidebar,
-    body.blog-standalone-page .article-related-card,
-    #blog .newsletter-card,
-    body.monitor-page .doc-card,
-    body.monitor-page .overview-card,
-    body.monitor-page .health-item,
-    body.monitor-page .endpoint-card,
-    body.monitor-page .ops-card,
-    body.monitor-page main > section.section,
-    body.monitor-page main > section.monitor-summary-panel,
-    body.monitor-page main > section#monitor-summary-section,
-    body.monitor-page .doc-link-tile,
-    #projects .proj-input-group,
-    #projects .proj-sort-native,
-    #projects #github-projects-container .showcase-project-card,
-    .health-widget-container,
-    .merged-health-currently-card,
-    #contact .currently-card,
-    #contact .merged-health-currently-card,
-    .health-widget-container-spaced
-  ) {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: var(--solid-surface-canvas) !important;
+  background-color: var(--solid-surface-canvas) !important;
   background-image: none !important;
   box-shadow: var(--ui-shadow-floating) !important;
   border-radius: var(--theme-card-radius) !important;
@@ -652,16 +550,7 @@ html.dark body.systems-page :is(.systems-section-rail, .systems-arch-tabs, .syst
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-html:not(.dark) body.systems-page .systems-arch-tab.is-active {
-  background-color: #0071e3 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-}
-
-html.dark body.systems-page .systems-arch-tab.is-active {
+html:root body.systems-page .systems-arch-tab.is-active {
   background-color: #0071e3 !important;
   background-image: none !important;
   color: #ffffff !important;
@@ -671,7 +560,7 @@ html.dark body.systems-page .systems-arch-tab.is-active {
 }
 
 /* ─── Card hover: blue border, no blue glow ─── */
-html:not(.dark)
+html:root
   :is(
     .card,
     .experience-content,
@@ -743,97 +632,14 @@ html:not(.dark)
     #certifications .certification-card,
     #contact .contact-card
   ):hover {
-  border-color: #0071e3 !important;
+  border-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
 }
 
-html.dark
-  :is(
-    .card,
-    .experience-content,
-    .education-content,
-    .stat-card,
-    .blog-card,
-    .publication-card,
-    .award-card,
-    .recommendation-card,
-    .certification-card,
-    .showcase-project-card,
-    .about-highlight-card,
-    .about-text-card,
-    .contact-card,
-    .currently-card,
-    .calendar-card,
-    .vibe-stack-card,
-    .lg-glass-card,
-    .engineering-quality-overview,
-    .engineering-evidence-card,
-    .engineering-metric-item,
-    .engineering-public-statement,
-    .projects-activity-overview,
-    .systems-evidence-card,
-    .systems-case-flow,
-    .systems-bento-tile,
-    .systems-metric-panel,
-    .systems-arch-stage,
-    .systems-token-panel,
-    .systems-token-row,
-    .systems-token-card,
-    .systems-token-row,
-    .systems-decision-row,
-    .systems-failure-row,
-    .systems-writing-card,
-    .systems-writing-chip,
-    .eng-showcase-card,
-    #blog .blog-card,
-    body.blog-standalone-page .blog-card,
-    body.monitor-page .doc-card,
-    body.monitor-page .overview-card,
-    body.uses-page .uses-section,
-    #skills-container .skill-card,
-    #skills-container .skill-badge,
-    .skill-category-card,
-    .systems-flow-step,
-    .systems-timeline-block,
-    .systems-now-card,
-    .case-study-preview-card,
-    .systems-principle-card,
-    .eng-building-card,
-    .eng-design-card,
-    .systems-bench-row,
-    .systems-hero-stat,
-    body.monitor-page .health-item,
-    body.monitor-page .endpoint-card,
-    body.monitor-page .ops-card,
-    body.monitor-page .doc-link-tile,
-    body.monitor-page .monitor-summary-card,
-    .sub-card,
-    .nested-card,
-    #about .about-text-card,
-    #experience .experience-content,
-    #education .education-content,
-    #projects .showcase-project-card,
-    #publications .publication-card,
-    #awards .award-card,
-    #recommendations .recommendation-card,
-    #certifications .certification-card,
-    #contact .contact-card
-  ):hover {
-  border-color: #0a84ff !important;
-  box-shadow: none !important;
-}
-
-html:not(.dark) .engineering-open-btn:hover,
-html:not(.dark) .btn-primary:hover,
-html:not(.dark) #go-to-top.visible:hover {
-  border-color: #0071e3 !important;
-  box-shadow: none !important;
-}
-
-html.dark .engineering-open-btn:hover,
-html.dark .btn-primary:hover,
-html.dark #go-to-top.visible:hover {
-  border-color: #0a84ff !important;
+html:root .engineering-open-btn:hover,
+html:root .btn-primary:hover,
+html:root #go-to-top.visible:hover {
+  border-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
 }
 
@@ -973,7 +779,7 @@ html.dark
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html:not(.dark)
+  html:root
     :is(
       #skills-container .skill-badge,
       #projects .activity-stat-item,
@@ -991,39 +797,12 @@ html.dark
       .portfolio-reach-panel,
       .systems-token-card
     ):hover {
-    border-color: #0071e3 !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
   }
 
-  html.dark
-    :is(
-      #skills-container .skill-badge,
-      #projects .activity-stat-item,
-      #experience .experience-tag,
-      .place-guide-card,
-      .travel-sidebar,
-      .article-related-card,
-      .education-card,
-      .experience-card,
-      .contact-form-card,
-      .newsletter-card,
-      .media-card,
-      .hero-social-link,
-      .vibe-tool-chip,
-      .portfolio-reach-panel,
-      .systems-token-card
-    ):hover {
-    border-color: #0a84ff !important;
-    box-shadow: none !important;
-  }
-
-  html:not(.dark) #projects #github-projects-container .showcase-project-card:hover {
-    border-color: #0071e3 !important;
-    box-shadow: none !important;
-  }
-
-  html.dark #projects #github-projects-container .showcase-project-card:hover {
-    border-color: #0a84ff !important;
+  html:root #projects #github-projects-container .showcase-project-card:hover {
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
   }
 }
@@ -1127,21 +906,14 @@ body.monitor-page .monitor-container {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html:not(.dark)
+  html:root
     body.travel-body
     :is(.place-guide-card, .travel-sidebar, #travel-sidebar, .travel-filter-chip):hover {
-    border-color: #0071e3 !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
   }
 
-  html.dark
-    body.travel-body
-    :is(.place-guide-card, .travel-sidebar, #travel-sidebar, .travel-filter-chip):hover {
-    border-color: #0a84ff !important;
-    box-shadow: none !important;
-  }
-
-  html:not(.dark)
+  html:root
     body.systems-page
     :is(
       .systems-arch-stage,
@@ -1151,25 +923,11 @@ body.monitor-page .monitor-container {
       .systems-writing-chip,
       .systems-case-flow
     ):hover {
-    border-color: #0071e3 !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
   }
 
-  html.dark
-    body.systems-page
-    :is(
-      .systems-arch-stage,
-      .systems-hiring-card,
-      .systems-token-row,
-      .systems-token-card,
-      .systems-writing-chip,
-      .systems-case-flow
-    ):hover {
-    border-color: #0a84ff !important;
-    box-shadow: none !important;
-  }
-
-  html:not(.dark)
+  html:root
     body.monitor-page
     :is(
       .health-item,
@@ -1185,28 +943,7 @@ body.monitor-page .monitor-container {
       .endpoint-card,
       .env-pill
     ):hover {
-    border-color: #0071e3 !important;
-    box-shadow: none !important;
-    background-color: inherit !important;
-  }
-
-  html.dark
-    body.monitor-page
-    :is(
-      .health-item,
-      .overview-item,
-      .meta-stat-row,
-      .doc-endpoint-row,
-      .legend-row,
-      .ops-list-row,
-      .ops-bar-row,
-      .ops-stat-grid > div,
-      .doc-link-tile,
-      .monitor-summary-card,
-      .endpoint-card,
-      .env-pill
-    ):hover {
-    border-color: #0a84ff !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
     background-color: inherit !important;
   }
@@ -1255,30 +992,17 @@ html.dark #home.hero-section .hero-name.xdr-highlight {
   -webkit-backdrop-filter: none !important;
 }
 
-html:not(.dark) #home .hero-identity-item,
-html:not(.dark) #home .vibe-coder-badge,
-html:not(.dark) #home .portfolio-reach-badge {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-}
-
-html.dark #home .hero-identity-item,
-html.dark #home .vibe-coder-badge,
-html.dark #home .portfolio-reach-badge {
-  background: #000000 !important;
-  background-color: #000000 !important;
+html:root #home .hero-identity-item,
+html:root #home .vibe-coder-badge,
+html:root #home .portfolio-reach-badge {
+  background: var(--solid-surface-canvas) !important;
+  background-color: var(--solid-surface-canvas) !important;
 }
 
 /* ─── Skills shell: solid page canvas; categories glass in clear/balanced ─── */
-html:not(.dark) :is(#skills, #skills > .container, #skills-container) {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  background-image: none !important;
-}
-
-html.dark :is(#skills, #skills > .container, #skills-container) {
-  background: #000000 !important;
-  background-color: #000000 !important;
+html:root :is(#skills, #skills > .container, #skills-container) {
+  background: var(--solid-surface-canvas) !important;
+  background-color: var(--solid-surface-canvas) !important;
   background-image: none !important;
 }
 
@@ -1338,20 +1062,11 @@ html.dark:not([data-lg-mode])
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html:not(.dark) :is(#skills .skill-category, #skills-container .skill-category):hover,
-  html:not(.dark) :is(#skills .skill-category, #skills-container .skill-category):focus-within {
-    border: 1px solid #0071e3 !important;
+  html:root :is(#skills .skill-category, #skills-container .skill-category):hover,
+  html:root :is(#skills .skill-category, #skills-container .skill-category):focus-within {
+    border: 1px solid var(--solid-surface-accent) !important;
     border-width: 1px !important;
-    border-color: #0071e3 !important;
-    box-shadow: none !important;
-    outline: none !important;
-  }
-
-  html.dark :is(#skills .skill-category, #skills-container .skill-category):hover,
-  html.dark :is(#skills .skill-category, #skills-container .skill-category):focus-within {
-    border: 1px solid #0a84ff !important;
-    border-width: 1px !important;
-    border-color: #0a84ff !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: none !important;
     outline: none !important;
   }
@@ -1668,13 +1383,8 @@ html.dark #projects .project-footer {
   display: none !important;
 }
 
-html:not(.dark) .education-content,
-html:not(.dark) .education-card {
-  box-shadow: none !important;
-}
-
-html.dark .education-content,
-html.dark .education-card {
+html:root .education-content,
+html:root .education-card {
   box-shadow: none !important;
 }
 
@@ -1713,7 +1423,7 @@ html.dark #projects .github-graph-legend {
 
 /* ─── Sitewide card + sub-card hover: blue border line only (no glow) ─── */
 @media (hover: hover) and (pointer: fine) {
-  html:not(.dark)
+  html:root
     :is(
       .card,
       .sub-card,
@@ -1813,116 +1523,9 @@ html.dark #projects .github-graph-legend {
       .portfolio-reach-panel,
       .vibe-tool-chip
     ):hover {
-    border: 1px solid #0071e3 !important;
+    border: 1px solid var(--solid-surface-accent) !important;
     border-width: 1px !important;
-    border-color: #0071e3 !important;
-    box-shadow: var(--ui-shadow-floating) !important;
-    outline: none !important;
-  }
-
-  html.dark
-    :is(
-      .card,
-      .sub-card,
-      .nested-card,
-      .glass-card,
-      .lg-glass-card,
-      .experience-card,
-      .experience-content,
-      .education-card,
-      .education-content,
-      .stat-card,
-      .blog-card,
-      .publication-card,
-      .award-card,
-      .recommendation-card,
-      .certification-card,
-      .showcase-project-card,
-      .about-card,
-      .about-text-card,
-      .about-highlight-card,
-      .about-image-wrapper,
-      .contact-card,
-      .contact-form-card,
-      .newsletter-card,
-      .support-donation-card,
-      .media-card,
-      .currently-card,
-      .currently-music-card,
-      .recent-track-card,
-      .calendar-card,
-      .calendar-wrapper-clean,
-      .ios-widget-wrapper,
-      .legend-card,
-      .reminder-card,
-      .skill-card,
-      .skill-badge,
-      .timeline-content,
-      .vibe-stack-card,
-      .eng-showcase-card,
-      .engineering-evidence-card,
-      .engineering-metric-item,
-      .engineering-public-statement,
-      .engineering-quality-overview,
-      .projects-activity-overview,
-      .case-study-preview-card,
-      .game-stat-card,
-      .game-info-card,
-      .article-related-card,
-      .project-xr-dialog,
-      .error-container,
-      body.uses-page .uses-section,
-      body.blog-standalone-page .blog-card,
-      body.blog-standalone-page .article-related-card,
-      #skills-container .skill-badge,
-      #projects .activity-stat-item,
-      #experience .experience-tag,
-      .systems-evidence-card,
-      .systems-principle-card,
-      .systems-case-flow,
-      .systems-bento-tile,
-      .systems-metric-panel,
-      .systems-arch-stage,
-      .systems-flow-step,
-      .systems-timeline-block,
-      .systems-now-card,
-      .systems-hero-stat,
-      .systems-bench-row,
-      .systems-token-panel,
-      .systems-token-row,
-      .systems-token-card,
-      .systems-decision-row,
-      .systems-failure-row,
-      .systems-writing-card,
-      .systems-writing-chip,
-      .systems-hiring-card,
-      .eng-building-card,
-      .eng-design-card,
-      body.systems-page .systems-evidence-grid article,
-      body.monitor-page .doc-card,
-      body.monitor-page .overview-card,
-      body.monitor-page .health-item,
-      body.monitor-page .endpoint-card,
-      body.monitor-page .ops-card,
-      body.monitor-page .doc-link-tile,
-      body.monitor-page .monitor-summary-card,
-      body.monitor-page .overview-item,
-      body.monitor-page .meta-stat-row,
-      body.monitor-page .doc-endpoint-row,
-      body.monitor-page .legend-row,
-      body.monitor-page .ops-list-row,
-      body.monitor-page .ops-bar-row,
-      body.monitor-page .ops-stat-grid > div,
-      body.travel-body .place-guide-card,
-      body.travel-body .travel-sidebar,
-      body.travel-body #travel-sidebar,
-      body.travel-body .travel-filter-panel,
-      .portfolio-reach-panel,
-      .vibe-tool-chip
-    ):hover {
-    border: 1px solid #0a84ff !important;
-    border-width: 1px !important;
-    border-color: #0a84ff !important;
+    border-color: var(--solid-surface-accent) !important;
     box-shadow: var(--ui-shadow-floating) !important;
     outline: none !important;
   }
@@ -1974,7 +1577,7 @@ html.dark #projects .github-graph-legend {
 }
 
 /* ─── Final hover enforcement (no @media) — beats resting !important borders ─── */
-html:not(.dark)
+html:root
   :is(
     #experience .experience-content,
     #education .education-content,
@@ -1986,28 +1589,9 @@ html:not(.dark)
     #projects #github-projects-container .showcase-project-card,
     #skills-container .skill-badge
   ):hover {
-  border: 1px solid #0071e3 !important;
+  border: 1px solid var(--solid-surface-accent) !important;
   border-width: 1px !important;
-  border-color: #0071e3 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-html.dark
-  :is(
-    #experience .experience-content,
-    #education .education-content,
-    #education .education-card,
-    #publications .publication-card,
-    #blog .blog-card,
-    #recommendations .recommendation-card,
-    #certifications .certification-card,
-    #projects #github-projects-container .showcase-project-card,
-    #skills-container .skill-badge
-  ):hover {
-  border: 1px solid #0a84ff !important;
-  border-width: 1px !important;
-  border-color: #0a84ff !important;
+  border-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -2016,59 +1600,31 @@ html.dark
  * Skills marquee badges — force Apple blue hover above late-loaded skills.css
  * and solid-surface resting rules (must beat #skills-container .skill-badge).
  */
-html:not(.dark) #skills-container .skill-badge:hover,
-html:not(.dark) #skills-container .skill-scroll-wrapper .skill-badge:hover,
-html:not(.dark) #skills .skill-badge:hover {
-  border: 1px solid #0071e3 !important;
-  border-color: #0071e3 !important;
-  border-top-color: #0071e3 !important;
-  border-right-color: #0071e3 !important;
-  border-bottom-color: #0071e3 !important;
-  border-left-color: #0071e3 !important;
+html:root #skills-container .skill-badge:hover,
+html:root #skills-container .skill-scroll-wrapper .skill-badge:hover,
+html:root #skills .skill-badge:hover {
+  border: 1px solid var(--solid-surface-accent) !important;
+  border-color: var(--solid-surface-accent) !important;
+  border-top-color: var(--solid-surface-accent) !important;
+  border-right-color: var(--solid-surface-accent) !important;
+  border-bottom-color: var(--solid-surface-accent) !important;
+  border-left-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
 }
 
-html.dark #skills-container .skill-badge:hover,
-html.dark #skills-container .skill-scroll-wrapper .skill-badge:hover,
-html.dark #skills .skill-badge:hover {
-  border: 1px solid #0a84ff !important;
-  border-color: #0a84ff !important;
-  border-top-color: #0a84ff !important;
-  border-right-color: #0a84ff !important;
-  border-bottom-color: #0a84ff !important;
-  border-left-color: #0a84ff !important;
-  box-shadow: none !important;
-}
-
-html:not(.dark) #projects #github-projects-container .showcase-project-card:hover {
-  border: 1px solid #0071e3 !important;
-  border-color: #0071e3 !important;
-  border-top-color: #0071e3 !important;
-  box-shadow: none !important;
-}
-
-html.dark #projects #github-projects-container .showcase-project-card:hover {
-  border: 1px solid #0a84ff !important;
-  border-color: #0a84ff !important;
-  border-top-color: #0a84ff !important;
+html:root #projects #github-projects-container .showcase-project-card:hover {
+  border: 1px solid var(--solid-surface-accent) !important;
+  border-color: var(--solid-surface-accent) !important;
+  border-top-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
 }
 
 /* Category panels keep resting border — only badges get blue hover */
-html:not(.dark) :is(#skills .skill-category, #skills-container .skill-category):hover,
-html:not(.dark) :is(#skills .skill-category, #skills-container .skill-category):focus-within {
-  border: 1px solid #0071e3 !important;
+html:root :is(#skills .skill-category, #skills-container .skill-category):hover,
+html:root :is(#skills .skill-category, #skills-container .skill-category):focus-within {
+  border: 1px solid var(--solid-surface-accent) !important;
   border-width: 1px !important;
-  border-color: #0071e3 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-html.dark :is(#skills .skill-category, #skills-container .skill-category):hover,
-html.dark :is(#skills .skill-category, #skills-container .skill-category):focus-within {
-  border: 1px solid #0a84ff !important;
-  border-width: 1px !important;
-  border-color: #0a84ff !important;
+  border-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -2183,60 +1739,7 @@ html.dark :is(#skills .skill-category, #skills-container .skill-category):focus-
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html:not(.dark)
-    :is(
-      .card,
-      .experience-card,
-      .experience-content,
-      .education-card,
-      .education-content,
-      .stat-card,
-      .blog-card,
-      .publication-card,
-      .award-card,
-      .recommendation-card,
-      .certification-card,
-      .showcase-project-card,
-      .about-highlight-card,
-      .about-text-card,
-      .about-card,
-      .contact-card,
-      .contact-form-card,
-      .newsletter-card,
-      .support-donation-card,
-      .media-card,
-      .currently-card,
-      .calendar-card,
-      .timeline-content,
-      .skill-card,
-      .glass-card,
-      .panel,
-      .monitor-summary-card,
-      .monitor-summary-panel,
-      .doc-card,
-      .overview-card,
-      .health-item,
-      .endpoint-card,
-      .ops-card,
-      .eng-showcase-card,
-      .systems-evidence-card,
-      .systems-principle-card,
-      .systems-bento-tile,
-      .systems-metric-panel,
-      .case-study-preview-card,
-      .systems-timeline-block,
-      .systems-now-card,
-      #blog .blog-card,
-      #blog .newsletter-card,
-      #projects #github-projects-container .showcase-project-card,
-      #skills .skill-category,
-      #skills-container .skill-category,
-      .place-guide-card
-    ):is(:hover, :focus-within) {
-    border-color: var(--card-border-hover) !important;
-  }
-
-  html.dark
+  html:root
     :is(
       .card,
       .experience-card,
@@ -2366,7 +1869,7 @@ html.dark body .footer-copy {
 }
 
 /* ─── Final solid canvas lock: kill residual grey page/card fills ─── */
-html:not(.dark)
+html:root
   :is(
     .uses-item,
     .uses-search,
@@ -2383,28 +1886,7 @@ html:not(.dark)
     .contact-form-container,
     .error-container
   ) {
-  background-color: #ffffff !important;
-  background-image: none !important;
-}
-
-html.dark
-  :is(
-    .uses-item,
-    .uses-search,
-    .uses-control-tile:not(.active):not(.is-active),
-    .travel-stop__media,
-    .place-guide-card,
-    .blog-topic-pill,
-    .blog-filter-chip:not(.active):not(.is-active),
-    .blog-back-link,
-    .blog-promise,
-    .project-release-strip,
-    .a11y-glass-popover,
-    .systems-arch-diagram-host,
-    .contact-form-container,
-    .error-container
-  ) {
-  background-color: #000000 !important;
+  background-color: var(--solid-surface-canvas) !important;
   background-image: none !important;
 }
 
@@ -2435,21 +1917,7 @@ html
   -webkit-text-fill-color: #ffffff !important;
 }
 
-html:not(.dark)
-  body
-  :is(
-    #chatbot-toggle,
-    #go-to-top,
-    #go-to-top.visible,
-    #website-share-toggle.website-share-fab,
-    .a11y-toolbar__main
-  ) {
-  background-color: #0071e3 !important;
-  background-image: none !important;
-  box-shadow: var(--ui-shadow-floating) !important;
-}
-
-html.dark
+html:root
   body
   :is(
     #chatbot-toggle,
@@ -2596,18 +2064,11 @@ html body:has(#go-to-top.visible) .a11y-toolbar {
 /* ==========================================================================
    Solid Theme Surface Alignment (Travel Map, Monitor Badges, Systems Rail)
    ========================================================================== */
-html:not(.dark) .travel-map-layer,
-html:not(.dark) #map-container.travel-map,
-html:not(.dark) .travel-map {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-}
-
-html.dark .travel-map-layer,
-html.dark #map-container.travel-map,
-html.dark .travel-map {
-  background: #000000 !important;
-  background-color: #000000 !important;
+html:root .travel-map-layer,
+html:root #map-container.travel-map,
+html:root .travel-map {
+  background: var(--solid-surface-canvas) !important;
+  background-color: var(--solid-surface-canvas) !important;
 }
 
 html:not(.dark) .systems-timeline-rail {
@@ -3365,15 +2826,9 @@ html[data-lg-mode] body.monitor-page main#main-content .doc-card:focus-within {
 }
 
 /* Final focused locks for selectors that otherwise inherit :is() ID specificity. */
-html:not(.dark) body #main-content #experience .experience-content:hover {
-  border: 1px solid #0071e3 !important;
-  border-color: #0071e3 !important;
-  box-shadow: none !important;
-}
-
-html.dark body #main-content #experience .experience-content:hover {
-  border: 1px solid #0a84ff !important;
-  border-color: #0a84ff !important;
+html:root body #main-content #experience .experience-content:hover {
+  border: 1px solid var(--solid-surface-accent) !important;
+  border-color: var(--solid-surface-accent) !important;
   box-shadow: none !important;
 }
 

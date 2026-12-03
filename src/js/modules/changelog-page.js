@@ -17,7 +17,7 @@ const state = {
   type: 'all',
   tag: 'all',
   filtersOpen: false,
-  collapsed: new Set(),
+  months: [],
 };
 
 const TYPE_LABELS = {
@@ -34,6 +34,14 @@ const TYPE_ICONS = {
   fix: 'fa-wrench',
   retired: 'fa-triangle-exclamation',
 };
+
+const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+const fullMonth = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const areaLabels = new Map(CHANGELOG_TAGS.map(tag => [tag.id, tag.label]));
 
 function parseDate(iso) {
   const [y, m, d] = String(iso || '')
@@ -53,23 +61,13 @@ function formatDay(iso) {
   });
 }
 
-/** GitHub style: JUL.23 */
-function formatEyebrowDay(iso) {
+function formatTimelineDate(iso) {
   const date = parseDate(iso);
-  if (!date) return iso;
-  const mon = date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+  if (!date) return { month: 'Unknown', eyebrow: iso };
+  const month = fullMonth.format(date);
+  const mon = shortMonth.format(date).toUpperCase();
   const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${mon}.${day}`;
-}
-
-function monthKey(iso) {
-  const date = parseDate(iso);
-  if (!date) return 'Unknown';
-  return date.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  return { month, eyebrow: `${mon}.${day}` };
 }
 
 function monthSlug(label) {
@@ -79,36 +77,25 @@ function monthSlug(label) {
     .replace(/^-|-$/g, '')}`;
 }
 
-function tagLabel(id) {
-  return CHANGELOG_TAGS.find(t => t.id === id)?.label || id;
-}
-
 function entryAreaIds(entry) {
-  const knownAreas = new Set(CHANGELOG_TAGS.filter(tag => tag.id !== 'other').map(tag => tag.id));
-  const areas = [...new Set((entry.tags || []).filter(tag => knownAreas.has(tag)))];
+  const areas = [
+    ...new Set((entry.tags || []).filter(tag => tag !== 'other' && areaLabels.has(tag))),
+  ];
   return areas.length ? areas : ['other'];
 }
 
-function primaryArea(entry) {
-  return tagLabel(entryAreaIds(entry)[0]);
-}
-
-function getVisibleEntries() {
-  const visible = [];
-  for (const entry of changelogEntries) {
-    if (state.type !== 'all' && entry.type !== state.type) continue;
-    if (state.tag !== 'all' && !entryAreaIds(entry).includes(state.tag)) continue;
-    visible.push(entry);
-  }
-  return visible.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-}
-
-function groupByMonth(entries) {
+function renderEntriesByMonth(entries) {
+  // Entries are sorted by date, so consecutive updates can share both labels.
   const groups = new Map();
+  let previousDate;
+  let labels;
   for (const entry of entries) {
-    const key = monthKey(entry.date);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(entry);
+    if (!labels || entry.date !== previousDate) {
+      previousDate = entry.date;
+      labels = formatTimelineDate(entry.date);
+    }
+    if (!groups.has(labels.month)) groups.set(labels.month, []);
+    groups.get(labels.month).push(renderEntry(entry, labels.eyebrow));
   }
   return [...groups.entries()];
 }
@@ -204,9 +191,10 @@ function getEntryHeadlines(entry) {
   };
 }
 
-function renderEntry(entry) {
+function renderEntry(entry, eyebrow) {
   const { title: displayTitle, detailTitle } = getEntryHeadlines(entry);
-  const area = primaryArea(entry);
+  const areas = entryAreaIds(entry);
+  const area = areaLabels.get(areas[0]) || areas[0];
   const commitUrl = getCommitUrl(entry);
   const titleInner = commitUrl
     ? `<a class="changelog-entry__title-link" href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayTitle)}</a>`
@@ -239,9 +227,9 @@ function renderEntry(entry) {
     : '';
 
   return `
-    <article class="changelog-entry" data-type="${escapeHtml(entry.type)}" data-area="${escapeHtml(entryAreaIds(entry)[0])}" data-areas="${escapeHtml(entryAreaIds(entry).join(' '))}" data-id="${escapeHtml(entry.id)}">
+    <article class="changelog-entry" data-type="${escapeHtml(entry.type)}" data-area="${escapeHtml(areas[0])}" data-areas="${escapeHtml(areas.join(' '))}" data-id="${escapeHtml(entry.id)}">
       <div class="changelog-entry__meta">
-        <time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatEyebrowDay(entry.date))}</time>
+        <time datetime="${escapeHtml(entry.date)}">${escapeHtml(eyebrow)}</time>
         <span class="changelog-entry__badge">${escapeHtml(typeLabel)}</span>
         ${entry.status === 'unreleased' ? '<span class="changelog-entry__status">Unreleased</span>' : ''}
       </div>
@@ -273,39 +261,21 @@ function renderEntry(entry) {
 
 function renderTimeline() {
   const root = document.getElementById('changelog-timeline');
-  const label = document.getElementById('changelog-results-label');
   if (!root) return;
-
-  const entries = getVisibleEntries();
-  if (label) {
-    label.textContent =
-      entries.length === 0
-        ? 'No updates match these filters'
-        : `Showing ${entries.length} update${entries.length === 1 ? '' : 's'}`;
-  }
-
-  if (entries.length === 0) {
-    root.innerHTML = `
-      <div class="changelog-empty" role="status">
-        <p>Nothing matches right now.</p>
-        <button type="button" class="changelog-chip is-active" data-reset-filters>Clear filters</button>
-      </div>`;
-    return;
-  }
-
-  root.innerHTML = groupByMonth(entries)
+  const entries = [...changelogEntries].sort((a, b) =>
+    String(b.date).localeCompare(String(a.date))
+  );
+  root.innerHTML = renderEntriesByMonth(entries)
     .map(([month, monthEntries]) => {
       const id = monthSlug(month);
-      const collapsed = state.collapsed.has(id) ? ' is-collapsed' : '';
-      const expanded = state.collapsed.has(id) ? 'false' : 'true';
       return `
-      <section class="changelog-month${collapsed}" id="${escapeHtml(id)}" aria-label="${escapeHtml(month)}">
+      <section class="changelog-month" id="${escapeHtml(id)}" aria-label="${escapeHtml(month)}">
         <h2 class="changelog-month__heading">
           <button
             type="button"
             class="changelog-month__title"
             data-month-toggle="${escapeHtml(id)}"
-            aria-expanded="${expanded}"
+            aria-expanded="true"
             aria-controls="${escapeHtml(id)}-list"
           >
             <span>${escapeHtml(month)}</span>
@@ -313,11 +283,86 @@ function renderTimeline() {
           </button>
         </h2>
         <div class="changelog-month__list" id="${escapeHtml(id)}-list">
-          ${monthEntries.map(renderEntry).join('')}
+          ${monthEntries.join('')}
         </div>
       </section>`;
     })
     .join('');
+
+  state.months = [...root.children].map(section => {
+    const list = section.querySelector('.changelog-month__list');
+    const rows = [...list.children].map(article => ({
+      article,
+      type: article.dataset.type,
+      areas: article.dataset.areas.split(' '),
+    }));
+    return { section, list, rows };
+  });
+  updateResults(root, entries.length);
+}
+
+function updateResults(root, count) {
+  const label = document.getElementById('changelog-results-label');
+  if (label) {
+    label.textContent = count
+      ? `Showing ${count} update${count === 1 ? '' : 's'}`
+      : 'No updates match these filters';
+  }
+  if (!count) {
+    root.innerHTML = `
+      <div class="changelog-empty" role="status">
+        <p>Nothing matches right now.</p>
+        <button type="button" class="changelog-chip is-active" data-reset-filters>Clear filters</button>
+      </div>`;
+  }
+}
+
+function filterTimeline() {
+  const root = document.getElementById('changelog-timeline');
+  if (!root) return;
+
+  root.querySelector('.changelog-empty')?.remove();
+  root.querySelectorAll('details[open]').forEach(details => {
+    details.open = false;
+  });
+
+  let count = 0;
+  let nextMonth = null;
+  for (let m = state.months.length - 1; m >= 0; m--) {
+    const { section, list, rows } = state.months[m];
+    let nextRow = null;
+    // Walk backwards so a returning row can be inserted before its next visible sibling.
+    for (let r = rows.length - 1; r >= 0; r--) {
+      const { article, type, areas } = rows[r];
+      if (
+        (state.type === 'all' || state.type === type) &&
+        (state.tag === 'all' || areas.includes(state.tag))
+      ) {
+        if (!article.parentNode) list.insertBefore(article, nextRow);
+        nextRow = article;
+        count++;
+      } else if (article.parentNode) {
+        article.remove();
+      }
+    }
+    if (nextRow) {
+      if (!section.parentNode) root.insertBefore(section, nextMonth);
+      nextMonth = section;
+    } else if (section.parentNode) {
+      section.remove();
+    }
+  }
+  updateResults(root, count);
+}
+
+function selectFilter(button) {
+  const previous = button.parentElement.querySelector('[aria-pressed="true"]');
+  if (previous !== button) {
+    previous?.setAttribute('aria-pressed', 'false');
+    previous?.classList.remove('is-active');
+    button.setAttribute('aria-pressed', 'true');
+    button.classList.add('is-active');
+  }
 }
 
 function bindEvents() {
@@ -325,19 +370,19 @@ function bindEvents() {
     const btn = event.target.closest('[data-type]');
     if (!btn) return;
     state.type = btn.getAttribute('data-type') || 'all';
-    renderTypeFilters();
-    renderTimeline();
-    document.querySelector(`[data-type="${state.type}"]`)?.focus({ preventScroll: true });
+    selectFilter(btn);
+    btn.focus({ preventScroll: true });
+    filterTimeline();
   });
 
   document.getElementById('changelog-tag-filters')?.addEventListener('click', event => {
     const btn = event.target.closest('[data-tag]');
     if (!btn) return;
     state.tag = btn.getAttribute('data-tag') || 'all';
-    renderTagFilters();
+    selectFilter(btn);
+    btn.focus({ preventScroll: true });
     syncFiltersPanel();
-    renderTimeline();
-    document.querySelector(`[data-tag="${state.tag}"]`)?.focus({ preventScroll: true });
+    filterTimeline();
   });
 
   document.getElementById('changelog-filters-toggle')?.addEventListener('click', event => {
@@ -376,8 +421,10 @@ function bindEvents() {
       renderTypeFilters();
       renderTagFilters();
       syncFiltersPanel();
-      renderTimeline();
-      document.querySelector('[data-type="all"]')?.focus({ preventScroll: true });
+      document
+        .querySelector('#changelog-type-filters [data-type="all"]')
+        ?.focus({ preventScroll: true });
+      filterTimeline();
       return;
     }
 
@@ -385,12 +432,9 @@ function bindEvents() {
     if (!toggle) return;
     const id = toggle.getAttribute('data-month-toggle');
     if (!id) return;
-    if (state.collapsed.has(id)) state.collapsed.delete(id);
-    else state.collapsed.add(id);
     const section = document.getElementById(id);
     if (section) {
-      const collapsed = state.collapsed.has(id);
-      section.classList.toggle('is-collapsed', collapsed);
+      const collapsed = section.classList.toggle('is-collapsed');
       toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     }
   });
@@ -400,7 +444,6 @@ export function initChangelogPage() {
   state.type = 'all';
   state.tag = 'all';
   state.filtersOpen = false;
-  state.collapsed.clear();
   renderMeta();
   renderTypeFilters();
   renderTagFilters();

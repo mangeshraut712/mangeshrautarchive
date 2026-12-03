@@ -470,7 +470,7 @@ body {
 }
 
 /*
- * Font Awesome @font-face lives in assets/css/font-awesome-display.css (linked,
+ * Font Awesome @font-face lives in the vendor stylesheet (linked,
  * not inlined). Do not declare url('../vendor/...') here — cross-browser-responsive.css
  * is inlined into index.html as hero-critical, and document-relative ../vendor
  * resolves to https://…github.io/vendor/… (404) on project Pages.

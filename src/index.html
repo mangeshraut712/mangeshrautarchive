@@ -23,30 +23,6 @@
   <link rel="preconnect" href="https://assistme-chat.mangeshraut712.workers.dev" crossorigin />
   <link rel="dns-prefetch" href="https://assistme-chat.mangeshraut712.workers.dev" />
   <link rel="dns-prefetch" href="https://lastfm.freetls.fastly.net" />
-  <!-- Font Awesome preloads steal LCP bandwidth — defer until idle / first interaction -->
-  <script>
-    if (!window.__PERF_AUDIT__) {
-      function __preloadFaFonts() {
-        if (window.__FA_FONTS_PRELOADED__) return;
-        window.__FA_FONTS_PRELOADED__ = true;
-        if (document.fonts && typeof document.fonts.load === 'function') {
-          document.fonts.load('900 1em "Font Awesome 6 Free"').catch(function () {});
-          document.fonts.load('400 1em "Font Awesome 6 Brands"').catch(function () {});
-        }
-      }
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(__preloadFaFonts, { timeout: 4000 });
-      } else {
-        window.addEventListener('load', function () {
-          setTimeout(__preloadFaFonts, 1500);
-        });
-      }
-      ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
-        window.addEventListener(evt, __preloadFaFonts, { once: true, passive: true });
-      });
-    }
-  </script>
-
   <!-- GA bootstrap — defer so it never blocks FCP/LCP (PageSpeed render-blocking) -->
   <script src="js/utils/deferred-analytics.js" defer></script>
 
@@ -1287,8 +1263,6 @@ html.dark #home .hero-name-text {
   <!-- Consolidated CSS - Reduced from 30+ files to ~15 -->
   <link rel="stylesheet" href="assets/css/tailwind-output.css?v=20260716aa" />
   <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=20260716aa" />
-  <!-- FA solid already preloaded in head script when not in audit mode — avoid duplicate -->
-  <link rel="stylesheet" href="assets/css/font-awesome-display.css?v=20260716aa" />
   <noscript>
     <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=20260716aa" />
   </noscript>

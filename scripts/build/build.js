@@ -31,6 +31,9 @@ const REQUIRED_VENDOR_ASSETS = [
   'assets/vendor/fontawesome/webfonts/fa-solid-900.woff2',
   'assets/vendor/fontawesome/webfonts/fa-regular-400.woff2',
   'assets/vendor/fontawesome/webfonts/fa-brands-400.woff2',
+  'assets/vendor/fontawesome/webfonts/portfolio-solid-900.woff2',
+  'assets/vendor/fontawesome/webfonts/portfolio-regular-400.woff2',
+  'assets/vendor/fontawesome/webfonts/portfolio-brands-400.woff2',
   'assets/vendor/fontawesome/LICENSE.txt',
 ];
 
@@ -442,6 +445,16 @@ async function build() {
   // Use content-copy (not fs.cp) to avoid EPERM on macOS provenance attributes
   console.log('📂 Copying src/ → dist/ ...');
   await copyDirContent(srcDir, distDir);
+  // Publish disjoint character ranges so uncommon icons can still use the full fonts.
+  const iconCssDir = resolve(distDir, 'assets/vendor/fontawesome/css');
+  const iconSheet = resolve(iconCssDir, 'all.min.css');
+  const [vendorCss, subsetFaces] = await Promise.all([
+    readFile(iconSheet, 'utf8'),
+    readFile(resolve(iconCssDir, 'portfolio-subsets.min.css'), 'utf8'),
+  ]);
+  const primaryFaces = /@font-face\{font-family:"Font Awesome 6 (?:Free|Brands)";[^}]*\}/g;
+  if (vendorCss.match(primaryFaces)?.length !== 3) throw new Error('Unexpected Font Awesome faces');
+  await writeFile(iconSheet, vendorCss.replace(primaryFaces, '') + subsetFaces);
   await writeFile(
     resolve(distDir, 'js/modules/blog-cards.js'),
     `export const blogCards = ${JSON.stringify(blogCards)};

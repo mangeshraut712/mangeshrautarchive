@@ -54,6 +54,23 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-04-changelog-filters-and-calendar',
+    date: '2026-12-04',
+    type: 'improvement',
+    title: 'Faster changelog filters and smaller icon downloads',
+    summary:
+      'The changelog reuses articles across filter changes. The site loads smaller icon fonts, and the calendar now keeps symbol-only events distinct and shows the selected year in daily briefs.',
+    tags: ['performance', 'design'],
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose:
+      'Reduce browser work and verify calendar identity, date boundaries and icon rendering.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-12-04-defer-article-bodies',
     date: '2026-12-04',
     type: 'improvement',

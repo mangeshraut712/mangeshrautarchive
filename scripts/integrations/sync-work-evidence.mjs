@@ -1,7 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { format } from 'prettier';
+import { contribution, repository } from '../../src/js/data/work-evidence-records.js';
 
 export const CONTRIBUTION_QUERY =
   'author:mangeshraut712 is:pr is:merged is:public -user:mangeshraut712 -user:dayx61 -user:Roojool';
@@ -123,6 +125,48 @@ export async function fetchWorkEvidence({
   };
 }
 
+// Keep atypical API records verbatim if expanding defaults would change their shape.
+function serializeRecords(records, identityKeys, expand, factoryName) {
+  return records.map(record => {
+    const identity = Object.fromEntries(identityKeys.map(key => [key, record[key]]));
+    const defaults = expand(identity);
+    const fields = Object.fromEntries(
+      Object.entries(record).filter(
+        ([key, value]) => Object.hasOwn(identity, key) || !isDeepStrictEqual(value, defaults[key])
+      )
+    );
+    return isDeepStrictEqual(expand(fields), record)
+      ? `${factoryName}(${JSON.stringify(fields)})`
+      : JSON.stringify(record);
+  });
+}
+
+export async function serializeWorkEvidence(snapshot) {
+  // Match the persisted JSON representation, which omits undefined API fields.
+  const { contributions, repositories, ...metadata } = JSON.parse(JSON.stringify(snapshot));
+  const prs = serializeRecords(
+    contributions,
+    ['repository', 'number'],
+    contribution,
+    'contribution'
+  );
+  const repos = serializeRecords(repositories, ['name'], repository, 'repository');
+  const properties = Object.entries(metadata).map(
+    ([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`
+  );
+  properties.push(`contributions: [${prs.join(',')}]`, `repositories: [${repos.join(',')}]`);
+  const source = `import { contribution, repository } from './work-evidence-records.js';
+
+export const workEvidence = {${properties.join(',')}};`;
+  return format(source, {
+    parser: 'babel',
+    singleQuote: true,
+    trailingComma: 'es5',
+    arrowParens: 'avoid',
+    printWidth: 100,
+  });
+}
+
 export async function syncWorkEvidence() {
   const snapshot = await fetchWorkEvidence({
     token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '',
@@ -134,13 +178,7 @@ export async function syncWorkEvidence() {
   } catch {
     /* First verified snapshot. */
   }
-  const serialized = await format(`export const workEvidence = ${JSON.stringify(snapshot)};\n`, {
-    parser: 'babel',
-    singleQuote: true,
-    trailingComma: 'es5',
-    arrowParens: 'avoid',
-    printWidth: 100,
-  });
+  const serialized = await serializeWorkEvidence(snapshot);
   const stripDate = value => value?.replace(/verifiedAt: '[^']*'/, "verifiedAt: ''");
   if (stripDate(previous) !== stripDate(serialized)) await writeFile(target, serialized);
   console.log(

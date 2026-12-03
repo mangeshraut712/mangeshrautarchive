@@ -27,6 +27,10 @@ export function dateKey(year, month, day) {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+function isReminderOnDay(reminder, key) {
+  return !reminder.isChangelog && reminder.dateKey === key;
+}
+
 /**
  * Smart Natural Language Reminder & Event Parser
  * Automatically parses relative dates, times, categories, and tags from plain text.
@@ -419,11 +423,7 @@ export class CalendarWidget {
       return { hasConflict: false, conflictItem: null, countOnDay: 0, message: '' };
     }
 
-    const itemsOnDay = this.reminders.filter(r => {
-      if (r.isChangelog) return false;
-      if (!r.dateKey) return false;
-      return r.dateKey === targetDateKey;
-    });
+    const itemsOnDay = this.reminders.filter(r => isReminderOnDay(r, targetDateKey));
 
     if (itemsOnDay.length === 0) {
       return {
@@ -476,11 +476,7 @@ export class CalendarWidget {
       this.selectedDayFilter ||
       dateKey(this.date.getFullYear(), this.date.getMonth(), this.date.getDate());
 
-    const items = this.reminders.filter(r => {
-      if (r.isChangelog) return false;
-      if (!r.dateKey) return false;
-      return r.dateKey === key || r.dateKey.endsWith(`-${key.slice(5)}`);
-    });
+    const items = this.reminders.filter(r => isReminderOnDay(r, key));
 
     const lumaItems = items.filter(r => r.isLuma || r.lumaUrl);
     const birthdays = items.filter(r => r.category === 'birthdays');
@@ -526,7 +522,9 @@ export class CalendarWidget {
         const completedTasks = tasks.filter(t => t.completed).length;
         parts.push(`${tasks.length} task(s) on schedule (${completedTasks} completed)`);
       }
-      summaryText = parts.join('. ') + '.';
+      summaryText = parts.length
+        ? parts.join('. ') + '.'
+        : items.map(item => item.text || 'Calendar item').join(' · ');
     }
 
     this.aiBriefData = {
@@ -637,24 +635,16 @@ export class CalendarWidget {
   getEventDotColor(year, month, day) {
     const dKey = dateKey(year, month, day);
 
-    // 1. Birthdays (Pink)
     const birthdayMatch = this.reminders.find(
-      r =>
-        r.category === 'birthdays' &&
-        !r.isChangelog &&
-        r.dateKey &&
-        (r.dateKey === dKey ||
-          r.dateKey.endsWith(
-            `-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-          ))
+      r => r.category === 'birthdays' && isReminderOnDay(r, dKey)
     );
     if (birthdayMatch) return 'dot-pink';
 
-    // 3. Changelog Releases (Purple)
-    const holidayMatch = this.reminders.find(r => r.category === 'holidays' && r.dateKey === dKey);
+    const holidayMatch = this.reminders.find(
+      r => r.category === 'holidays' && isReminderOnDay(r, dKey)
+    );
     if (holidayMatch) return 'dot-gold';
 
-    // 4. Default Reminders / Slots (Blue)
     return 'dot-blue';
   }
 
@@ -705,7 +695,7 @@ export class CalendarWidget {
       const targetDateKey =
         this.selectedDayFilter ||
         dateKey(this.date.getFullYear(), this.date.getMonth(), this.date.getDate());
-      return list.filter(r => !r.isChangelog && r.dateKey === targetDateKey);
+      return list.filter(r => isReminderOnDay(r, targetDateKey));
     }
 
     if (this.activeFilter === 'week') {
@@ -832,13 +822,7 @@ export class CalendarWidget {
     const currentDayKey =
       this.selectedDayFilter ||
       dateKey(year, month, this.selectedDate ? this.selectedDate.getDate() : today);
-    const dayMatchesCount = this.reminders.filter(r => {
-      if (r.isChangelog) return false;
-      if (r.dateKey) {
-        return r.dateKey === currentDayKey;
-      }
-      return false;
-    }).length;
+    const dayMatchesCount = this.reminders.filter(r => isReminderOnDay(r, currentDayKey)).length;
 
     const totalEventsCount = this.reminders.filter(
       r => r.category === 'events' && !r.isChangelog

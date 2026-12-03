@@ -5,44 +5,9 @@
  */
 
 import { chromium } from '@playwright/test';
-import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
+import { createCapturePreviewServer } from './preview-server.mjs';
 
 const PORT = 4355;
-const DIST = path.resolve(process.cwd(), 'dist');
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-};
-
-function createStaticServer() {
-  return http.createServer((req, res) => {
-    let pathname = decodeURIComponent(req.url.split('?')[0]);
-    if (pathname === '/' || pathname === '') pathname = '/index.html';
-    let file = path.join(DIST, pathname);
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-      file = path.join(file, 'index.html');
-    }
-    if (!fs.existsSync(file)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('Not found');
-      return;
-    }
-    const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  });
-}
 
 const DEVICES = [
   { name: 'iPhone SE', width: 375, height: 667 },
@@ -51,7 +16,7 @@ const DEVICES = [
 ];
 
 async function inspectCards() {
-  const server = createStaticServer();
+  const server = createCapturePreviewServer();
   await new Promise(resolve => server.listen(PORT, resolve));
   console.log(`\n🔍 Deep Mobile Card & Section Inspection running on http://127.0.0.1:${PORT}\n`);
 

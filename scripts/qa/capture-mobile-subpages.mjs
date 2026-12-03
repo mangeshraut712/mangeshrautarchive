@@ -4,47 +4,14 @@
  */
 
 import { chromium } from '@playwright/test';
-import http from 'node:http';
+import { createCapturePreviewServer } from './preview-server.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const PORT = 4357;
-const DIST = path.resolve(process.cwd(), 'dist');
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-};
-
-function createStaticServer() {
-  return http.createServer((req, res) => {
-    let pathname = decodeURIComponent(req.url.split('?')[0]);
-    if (pathname === '/' || pathname === '') pathname = '/index.html';
-    let file = path.join(DIST, pathname);
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-      file = path.join(file, 'index.html');
-    }
-    if (!fs.existsSync(file)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('Not found');
-      return;
-    }
-    const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  });
-}
 
 async function captureSubpages() {
-  const server = createStaticServer();
+  const server = createCapturePreviewServer();
   await new Promise(resolve => server.listen(PORT, resolve));
   const outDir = path.resolve(
     '/Users/mangeshraut/.gemini/antigravity/brain/b43c31db-0fa8-4790-bb36-99c700e6edfc/scratch/mobile_subpages'

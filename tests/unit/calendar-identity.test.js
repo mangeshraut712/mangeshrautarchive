@@ -41,20 +41,54 @@ test('public Luma fallback preserves editions without unclassified provider even
   }
 });
 
-test('calendar copies match across Google offsets and Apple UTC timestamps', () => {
-  const apple = {
-    title: 'Sinhagad Trek 🚩',
-    start: '2026-11-15T00:30:00.000Z',
-    end: '2026-11-15T05:30:00.000Z',
-  };
-  const google = {
-    title: '  SINHAGAD Trek 🚩 ',
-    start: '2026-11-15T06:00:00+05:30',
-    end: '2026-11-15T11:00:00+05:30',
-  };
-  assert.equal(calendarOccurrenceKey(apple), calendarOccurrenceKey(google));
-  assert.notEqual(
-    calendarOccurrenceKey(apple),
-    calendarOccurrenceKey({ ...apple, start: '2026-11-16T00:30:00Z' })
-  );
+function timestampWithOffset(instant, minutes) {
+  const local = new Date(instant + minutes * 60_000).toISOString().slice(0, -1);
+  const magnitude = Math.abs(minutes);
+  const hours = String(Math.floor(magnitude / 60)).padStart(2, '0');
+  const remainder = String(magnitude % 60).padStart(2, '0');
+  return `${local}${minutes < 0 ? '-' : '+'}${hours}:${remainder}`;
+}
+
+test('provider copies share one key across timestamp offsets and preserve distinct occurrences', () => {
+  // 7ab5f917 replaced raw provider timestamp strings in the key with UTC instants.
+  for (const start of [
+    '2024-02-29T23:59:59.999Z',
+    '2026-11-15T00:30:00Z',
+    '2027-01-01T00:00:00Z',
+  ]) {
+    const from = Date.parse(start);
+    const until = from + 3_600_000;
+    const entry = { title: 'Sinhagad Trek 🚩', start, end: new Date(until).toISOString() };
+    const key = calendarOccurrenceKey(entry);
+    for (let offset = -720; offset <= 840; offset++) {
+      const copy = {
+        text: '  ＳＩＮＨＡＧＡＤ—Trek  ',
+        startAt: timestampWithOffset(from, offset),
+        endAt: timestampWithOffset(until, 120 - offset),
+      };
+      assert.equal(calendarOccurrenceKey(copy), key, JSON.stringify(copy));
+    }
+    for (const changed of [
+      { title: 'Sinhagad Trek 2' },
+      { start: new Date(from + 1).toISOString() },
+      { end: new Date(until - 1).toISOString() },
+      { allDay: true },
+    ]) {
+      assert.notEqual(
+        calendarOccurrenceKey({ ...entry, ...changed }),
+        key,
+        JSON.stringify(changed)
+      );
+    }
+  }
+});
+
+test('distinct symbol-only titles at the same time remain separate calendar occurrences', () => {
+  const when = { start: '2026-11-15T00:30:00Z', end: '2026-11-15T01:30:00Z' };
+  const titles = ['🎵', '🎹', '🎸', '🏃‍♀️', '🏃‍♂️', '+', '++'];
+  const keys = titles.map(title => calendarOccurrenceKey({ ...when, title }));
+  assert.equal(new Set(keys).size, titles.length);
+  for (const [i, title] of titles.entries()) {
+    assert.equal(calendarOccurrenceKey({ ...when, title: `  ${title}  ` }), keys[i]);
+  }
 });

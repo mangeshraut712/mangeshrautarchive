@@ -136,6 +136,37 @@ test('below-fold styles wait for interest and load when their section is visited
   await expect(page.locator('#experience')).toBeVisible();
 });
 
+test('changelog filters reuse entries and restore their original order', async ({ page }) => {
+  await gotoSite(page, '/changelog.html');
+  const entries = page.locator('#changelog-timeline article');
+  await expect(entries.first()).toBeAttached();
+  const initial = await entries.evaluateAll(rows =>
+    rows.map(row => ({
+      id: row.dataset.id,
+      type: row.dataset.type,
+      areas: row.dataset.areas.split(' '),
+    }))
+  );
+  const first = await entries.first().elementHandle();
+  const ids = () => entries.evaluateAll(rows => rows.map(row => row.dataset.id));
+  const types = page.locator('#changelog-type-filters');
+  const tags = page.locator('#changelog-tag-filters');
+  await types.locator('[data-type="fix"]').click();
+  await page.locator('#changelog-filters-toggle').click();
+  await tags.locator('[data-tag="performance"]').click();
+  const matching = initial.filter(row => row.type === 'fix' && row.areas.includes('performance'));
+  expect(matching.length).toBeGreaterThan(0);
+  expect(await ids()).toEqual(matching.map(row => row.id));
+  await expect(page.locator('#changelog-results-label')).toHaveText(
+    `Showing ${matching.length} update${matching.length === 1 ? '' : 's'}`
+  );
+
+  await tags.locator('[data-tag="all"]').click();
+  await types.locator('[data-type="all"]').click();
+  expect(await ids()).toEqual(initial.map(row => row.id));
+  expect(await entries.first().evaluate((row, original) => row === original, first)).toBe(true);
+});
+
 test('built changelog metadata avoids shifting the first viewport', async ({ page }) => {
   const source = await page.request.get(sitePath('/changelog.html'));
   test.skip(

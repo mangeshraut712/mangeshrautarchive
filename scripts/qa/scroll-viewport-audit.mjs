@@ -1,40 +1,10 @@
-import http from 'node:http';
-import { resolve, extname } from 'node:path';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHomepagePreviewServer } from './preview-server.mjs';
+import { resolve } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const PORT = 4380;
-const distDir = resolve(process.cwd(), 'dist');
-const mimeTypes = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'application/javascript',
-  '.mjs': 'application/javascript',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-};
-
-const server = http.createServer((req, res) => {
-  let urlPath = req.url.split('?')[0];
-  if (urlPath === '/') urlPath = '/index.html';
-  let filePath = resolve(distDir, urlPath.slice(1));
-  if (!existsSync(filePath)) {
-    filePath = resolve(distDir, 'index.html');
-  }
-  const ext = extname(filePath);
-  const mime = mimeTypes[ext] || 'application/octet-stream';
-  try {
-    const data = readFileSync(filePath);
-    res.writeHead(200, { 'Content-Type': mime });
-    res.end(data);
-  } catch (_err) {
-    res.writeHead(404);
-    res.end('Not Found');
-  }
-});
+const server = createHomepagePreviewServer();
 
 server.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);

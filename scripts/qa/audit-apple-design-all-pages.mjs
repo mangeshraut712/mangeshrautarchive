@@ -1,59 +1,9 @@
 import { chromium } from '@playwright/test';
-import http from 'node:http';
+import { startDesignPreviewServer } from './preview-server.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const PORT = 4225;
-const ROOT = path.resolve('dist');
-
-function getMime(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
-  const map = {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.mjs': 'application/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.svg': 'image/svg+xml',
-    '.webp': 'image/webp',
-    '.ico': 'image/x-icon',
-    '.woff2': 'font/woff2',
-    '.woff': 'font/woff',
-    '.ttf': 'font/ttf',
-  };
-  return map[ext] || 'application/octet-stream';
-}
-
-function startServer() {
-  return new Promise(resolve => {
-    const server = http.createServer((req, res) => {
-      const urlPath = req.url.split('?')[0];
-      let relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, '');
-      let filePath = path.join(ROOT, relPath);
-
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(filePath, 'index.html');
-      }
-
-      if (!fs.existsSync(filePath)) {
-        res.writeHead(404, { 'Content-Type': 'text/plain' });
-        res.end('Not found');
-        return;
-      }
-
-      const mime = getMime(filePath);
-      res.writeHead(200, { 'Content-Type': mime });
-      fs.createReadStream(filePath).pipe(res);
-    });
-
-    server.listen(PORT, '127.0.0.1', () => {
-      resolve(server);
-    });
-  });
-}
 
 const PAGES = [
   { name: 'Homepage', path: '/index.html', category: 'Core' },
@@ -76,7 +26,7 @@ const PAGES = [
 ];
 
 async function runDesignAudit() {
-  const server = await startServer();
+  const server = await startDesignPreviewServer(PORT);
   console.log(`Static server listening on http://127.0.0.1:${PORT}`);
 
   const browser = await chromium.launch({ headless: true, channel: 'chrome' });

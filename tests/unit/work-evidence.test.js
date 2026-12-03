@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   normalizeContributions,
   fetchWorkEvidence,
+  serializeWorkEvidence,
 } from '../../scripts/integrations/sync-work-evidence.mjs';
+import { workEvidence } from '../../src/js/data/work-evidence.js';
 import { getWorkStream } from '../../src/js/data/work-editorial.js';
 
 const pr = (repo = 'apple/example', number = 1) => ({
@@ -75,6 +77,28 @@ test('contribution identity survives capitalization and repository renames', () 
     1
   );
 });
+test('generated evidence retains GitHub records, legacy URLs and absent fields', async () => {
+  const legacy = {
+    ...workEvidence.contributions[0],
+    url: 'https://github.com/Old/Name/pull/0001',
+  };
+  const partial = { id: 7, name: 'partial', homepage: '', topics: [], license: null };
+  const snapshot = {
+    ...workEvidence,
+    contributions: [...workEvidence.contributions, legacy],
+    repositories: [...workEvidence.repositories, partial],
+  };
+  const recordsUrl = new URL('../../src/js/data/work-evidence-records.js', import.meta.url).href;
+  const generated = (await serializeWorkEvidence(snapshot)).replace(
+    './work-evidence-records.js',
+    recordsUrl
+  );
+  const loaded = await import(
+    `data:text/javascript;base64,${Buffer.from(generated).toString('base64')}`
+  );
+  assert.deepEqual(loaded.workEvidence, snapshot);
+});
+
 test('new repositories enter exactly one stream and move when their topics change', () => {
   const repo = { name: 'brand-new-build', topics: [] };
   assert.equal(getWorkStream(repo), 'projects');
