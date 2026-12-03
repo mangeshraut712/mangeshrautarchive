@@ -134,6 +134,8 @@ Music feed repair (2026-12-04): GPT-6 / Codex restored a public latest-track fal
 
 Journal search (2026-11-28): GPT-6 / Codex indexes the excerpt and category shown on archive cards so search matches visible reader copy without indexing missing fields as the text `undefined`. Exact model variant, reasoning mode, and token usage: unavailable.
 
+Work evidence sync retry (2026-12-02): Grok Bot makes the GitHub work-evidence sync retry 5xx and 429 responses up to three attempts with backoff so a momentary API error no longer fails the scheduled deploy; 4xx responses still fail fast. Exact model variant, reasoning mode, and token usage: unavailable.
+
 Journal archive cleanup (2026-11-25): Grok Bot stops repeating the featured article as the first archive card, removes the stray separator left by hidden kickers, replaces per-card buttons with one text link, keeps source-card arrows inside their cards, fixes filter-count contrast, and adds article dates and tags to page metadata. Exact model variant, reasoning mode, and token usage: unavailable.
 
 Motion repair (2026-11-24): GPT-6 / Codex restores continuous music artwork, equalizer and loading indicators without extending ordinary interaction transitions. JavaScript motion responds to runtime reduced-motion changes. Exact model variant, reasoning mode, and token usage: unavailable.

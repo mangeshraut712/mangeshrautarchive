@@ -42,15 +42,24 @@ export async function fetchWorkEvidence({
   fetchImpl = fetch,
   token = '',
   now = () => new Date().toISOString(),
+  sleep = ms => new Promise(done => setTimeout(done, ms)),
+  attempts = 3,
 } = {}) {
   const headers = {
     Accept: 'application/vnd.github+json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
   const read = async url => {
-    const response = await fetchImpl(url, { headers });
-    if (!response.ok) throw new Error(`GitHub evidence request failed: ${response.status}`);
-    return response.json();
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetchImpl(url, { headers });
+      if (response.ok) return response.json();
+      // A momentary GitHub 5xx or rate-limit response should not fail the whole sync;
+      // 4xx errors (bad token, missing resource) are not retried.
+      const transient = response.status >= 500 || response.status === 429;
+      if (!transient || attempt >= attempts)
+        throw new Error(`GitHub evidence request failed: ${response.status}`);
+      await sleep(1000 * 2 ** (attempt - 1));
+    }
   };
   const repositories = new Map();
   for (let page = 1; ; page++) {
