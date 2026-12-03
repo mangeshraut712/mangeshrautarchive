@@ -56,9 +56,9 @@ def require_integration_admin(request: Request) -> None:
 
 
 def hmac_compare(left: str, right: str) -> bool:
-    import hmac
+    from api.config import secure_compare
 
-    return hmac.compare_digest(left, right)
+    return secure_compare(left, right)
 
 
 def verify_oauth_connect_access(

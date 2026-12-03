@@ -24,7 +24,7 @@ from api.ai_gateway_realtime import (
     is_realtime_configured,
     mint_gateway_realtime_client_secret,
 )
-from api.config import check_rate_limit, get_client_ip
+from api.config import check_rate_limit, get_client_ip, secure_compare
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -115,7 +115,7 @@ def _consume_mint_token(token: Optional[str]) -> bool:
     except ValueError:
         return False
     expected = _sign_mint(exp, nonce)
-    if not hmac.compare_digest(sig, expected):
+    if not secure_compare(sig, expected):
         return False
     now = time.time()
     if exp <= int(now):

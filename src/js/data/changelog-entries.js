@@ -70,6 +70,22 @@ export const changelogEntries = [
     commitVerified: false,
   },
   {
+    id: '2026-12-02-non-ascii-token-compare',
+    date: '2026-12-02',
+    type: 'fix',
+    title: 'Non-ASCII auth tokens now get a 403, not a 500',
+    summary:
+      'Session, monitor, realtime and integration token checks compared strings with hmac.compare_digest, which raises TypeError on non-ASCII input. A shared secure_compare helper compares UTF-8 bytes so a malformed header is rejected cleanly.',
+    tags: ['api'],
+    model: 'Grok Bot',
+    ide: 'Grok Bot',
+    purpose: 'Fix the authentication comparison crash and record the release trail.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-12-02-minimatch-security-override',
     date: '2026-12-02',
     type: 'fix',
