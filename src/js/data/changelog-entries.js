@@ -70,6 +70,22 @@ export const changelogEntries = [
     commitVerified: false,
   },
   {
+    id: '2026-12-02-minimatch-security-override',
+    date: '2026-12-02',
+    type: 'fix',
+    title: 'Patched minimatch in the dev toolchain',
+    summary:
+      'Lifts the minimatch override to ^11.0.7 and re-resolves the lockfile so the high-severity advisory on the earlier 11.x pin (<= 11.0.6) no longer applies to the lint and build tooling. npm audit reports zero vulnerabilities; lint, typecheck and the unit suite are unchanged.',
+    tags: ['systems', 'other'],
+    sha: null,
+    commitVerified: false,
+    model: 'unavailable',
+    ide: 'Grok Bot',
+    purpose: 'Ship the minimatch security update and record the release trail.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+  },
+  {
     id: '2026-11-28-visible-journal-search',
     date: '2026-11-28',
     type: 'fix',
