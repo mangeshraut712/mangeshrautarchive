@@ -131,6 +131,12 @@ html.high-contrast {
     transform: none !important;
   }
 
+  @media (width <= 768px) {
+    :where(.a11y-toolbar__main, #website-share-toggle, #chatbot-toggle, #go-to-top.visible) {
+      transform: none !important;
+    }
+  }
+
   /* Evidence panels contain separate links; the panel itself has no action. */
   :where(article.systems-evidence-card, article.systems-bento-tile, article.systems-writing-card) {
     border-color: var(--ui-border) !important;
