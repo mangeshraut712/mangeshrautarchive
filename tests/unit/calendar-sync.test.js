@@ -58,6 +58,26 @@ test('unknown provider zones fall back to UTC per event during refresh', () => {
   assert.equal(valid.dateKey, '2026-11-14');
 });
 
+test('unknown zones map identically to explicit UTC across day boundaries', () => {
+  for (let offset = -12; offset <= 14; offset++) {
+    const sign = offset < 0 ? '-' : '+';
+    const hours = String(Math.abs(offset)).padStart(2, '0');
+    for (const clock of ['00:01', '23:59']) {
+      for (const allDay of [false, true]) {
+        const start = `2024-02-29T${clock}:00${sign}${hours}:00`;
+        const entry = { ...event, start, allDay };
+        const expected = mapPublicCalendarEvent({ ...entry, timeZone: 'UTC' });
+        const actual = mapPublicCalendarEvent({ ...entry, timeZone: `Unknown/Zone${hours}` });
+        assert.deepEqual(actual, expected);
+        assert.equal(
+          actual.dateKey,
+          allDay ? start.slice(0, 10) : new Date(start).toISOString().slice(0, 10)
+        );
+      }
+    }
+  }
+});
+
 test('successful reconciliation replaces snapshots and live records while keeping local work', () => {
   const local = { id: 'local', isCustomUserReminder: true };
   const changelog = { id: 'release', isChangelog: true };
