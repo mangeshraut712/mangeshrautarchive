@@ -125,6 +125,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [
 
 ### 5.1 Coding agent and purpose
 
+Light and dark border audit (2026-12-04). GPT-6 / Codex checked rendered borders, pointer hover and keyboard focus across the portfolio and corrected control boundaries and selected states. Exact model variant, reasoning mode and token usage are unavailable.
+
 Changelog filtering, icon downloads and calendar correctness (2026-12-04). GPT-6 / Codex reused rendered changelog entries, split icon downloads by character coverage, consolidated preview servers and compacted the GitHub snapshot. Generated tests cover calendar identity, selected-year isolation and the local-midnight message counter. Exact model variant, reasoning mode and token usage are unavailable.
 
 Portfolio performance and regression properties (2026-12-04). GPT-6 / Codex deferred full article bodies, reduced build file operations and repeated music-shelf renders, and verified the flyout placement bounds. Exact model variant, reasoning mode and token usage are unavailable.

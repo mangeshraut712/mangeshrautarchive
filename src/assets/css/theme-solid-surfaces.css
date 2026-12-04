@@ -40,8 +40,8 @@
   --theme-fab-bottom: max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px));
   --theme-fab-size: 48px;
   --theme-fab-gap: 12px;
-  --card-border-rest: #e5e5ea;
-  --card-border-hover: #0071e3;
+  --card-border-rest: var(--ui-border, #e5e5ea);
+  --card-border-hover: var(--ui-accent, #0071e3);
   --solid-surface-canvas: #ffffff;
   --solid-surface-accent: #0071e3;
 }
@@ -64,8 +64,8 @@ html.dark {
 
 html.dark,
 html[data-theme='dark'] {
-  --card-border-rest: #2c2c2e;
-  --card-border-hover: #0a84ff;
+  --card-border-rest: var(--ui-border, #2c2c2e);
+  --card-border-hover: var(--ui-accent, #0a84ff);
   --theme-page-bg: #000000;
   --bg-secondary: #000000;
   --bg-tertiary: #000000;
@@ -560,87 +560,67 @@ html:root body.systems-page .systems-arch-tab.is-active {
 }
 
 /* ─── Card hover: blue border, no blue glow ─── */
-html:root
-  :is(
-    .card,
-    .experience-content,
-    .education-content,
-    .stat-card,
-    .blog-card,
-    .publication-card,
-    .award-card,
-    .recommendation-card,
-    .certification-card,
-    .showcase-project-card,
-    .about-highlight-card,
-    .about-text-card,
-    .contact-card,
-    .currently-card,
-    .calendar-card,
-    .vibe-stack-card,
-    .lg-glass-card,
-    .engineering-quality-overview,
-    .engineering-evidence-card,
-    .engineering-metric-item,
-    .engineering-public-statement,
-    .projects-activity-overview,
-    .systems-evidence-card,
-    .systems-case-flow,
-    .systems-bento-tile,
-    .systems-metric-panel,
-    .systems-arch-stage,
-    .systems-token-panel,
-    .systems-token-row,
-    .systems-token-card,
-    .systems-token-row,
-    .systems-decision-row,
-    .systems-failure-row,
-    .systems-writing-card,
-    .systems-writing-chip,
-    .eng-showcase-card,
-    #blog .blog-card,
-    body.blog-standalone-page .blog-card,
-    body.monitor-page .doc-card,
-    body.monitor-page .overview-card,
-    body.uses-page .uses-section,
-    #skills-container .skill-card,
-    #skills-container .skill-badge,
-    .skill-category-card,
-    .systems-flow-step,
-    .systems-timeline-block,
-    .systems-now-card,
-    .case-study-preview-card,
-    .systems-principle-card,
-    .eng-building-card,
-    .eng-design-card,
-    .systems-bench-row,
-    .systems-hero-stat,
-    body.monitor-page .health-item,
-    body.monitor-page .endpoint-card,
-    body.monitor-page .ops-card,
-    body.monitor-page .doc-link-tile,
-    body.monitor-page .monitor-summary-card,
-    .sub-card,
-    .nested-card,
-    #about .about-text-card,
-    #experience .experience-content,
-    #education .education-content,
-    #projects .showcase-project-card,
-    #publications .publication-card,
-    #awards .award-card,
-    #recommendations .recommendation-card,
-    #certifications .certification-card,
-    #contact .contact-card
-  ):hover {
-  border-color: var(--solid-surface-accent) !important;
-  box-shadow: none !important;
-}
+@media (hover: hover) and (pointer: fine) {
+  html:root
+    :is(
+      .card,
+      .experience-content,
+      .education-content,
+      .stat-card,
+      .blog-card,
+      .publication-card,
+      .award-card,
+      .recommendation-card,
+      .certification-card,
+      .showcase-project-card,
+      .about-highlight-card,
+      .about-text-card,
+      .contact-card,
+      .currently-card,
+      .calendar-card,
+      .vibe-stack-card,
+      .lg-glass-card,
+      .engineering-quality-overview,
+      .engineering-evidence-card,
+      .engineering-metric-item,
+      .engineering-public-statement,
+      .projects-activity-overview,
+      .systems-writing-card,
+      .systems-writing-chip,
+      .eng-showcase-card,
+      #blog .blog-card,
+      body.blog-standalone-page .blog-card,
+      body.monitor-page .doc-card,
+      body.monitor-page .overview-card,
+      #skills-container .skill-card,
+      #skills-container .skill-badge,
+      .skill-category-card,
+      .case-study-preview-card,
+      .eng-building-card,
+      .eng-design-card,
+      body.monitor-page .doc-link-tile,
+      .sub-card,
+      .nested-card,
+      #about .about-text-card,
+      #experience .experience-content,
+      #education .education-content,
+      #projects .showcase-project-card,
+      #publications .publication-card,
+      #awards .award-card,
+      #recommendations .recommendation-card,
+      #certifications .certification-card,
+      #contact .contact-card
+    ):hover {
+    border-color: var(--solid-surface-accent) !important;
+    box-shadow: none !important;
+  }
 
-html:root .engineering-open-btn:hover,
-html:root .btn-primary:hover,
-html:root #go-to-top.visible:hover {
-  border-color: var(--solid-surface-accent) !important;
-  box-shadow: none !important;
+  html:root .engineering-open-btn:hover,
+  html:root .btn-primary:hover,
+  html:root #go-to-top.visible:hover {
+    border-color: var(--solid-surface-accent) !important;
+    box-shadow: none !important;
+  }
 }
 
 /* ─── Go-to-top: always visible blue control (not flattened by solid surfaces) ─── */
@@ -1104,7 +1084,7 @@ html:not(.dark)
   background-image: none !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -1146,7 +1126,7 @@ html.dark
   background-image: none !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
-  border: 1px solid #2c2c2e !important;
+  border: 1px solid var(--ui-control-border) !important;
   box-shadow: none !important;
 }
 
@@ -1767,21 +1747,11 @@ html:root :is(#skills .skill-category, #skills-container .skill-category):focus-
       .skill-card,
       .glass-card,
       .panel,
-      .monitor-summary-card,
       .monitor-summary-panel,
       .doc-card,
       .overview-card,
-      .health-item,
-      .endpoint-card,
-      .ops-card,
       .eng-showcase-card,
-      .systems-evidence-card,
-      .systems-principle-card,
-      .systems-bento-tile,
-      .systems-metric-panel,
       .case-study-preview-card,
-      .systems-timeline-block,
-      .systems-now-card,
       #blog .blog-card,
       #blog .newsletter-card,
       #projects #github-projects-container .showcase-project-card,
@@ -2174,7 +2144,6 @@ html:not(.dark)
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  border-color: var(--card-border-rest, #e5e5ea) !important;
 }
 
 /* Dedicated high-contrast terminal and code block surfaces in light mode */

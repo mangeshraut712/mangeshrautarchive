@@ -765,28 +765,16 @@ body.travel-body .country-pill {
 
 html.dark body.travel-body .country-pill {
   background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--ui-control-border) !important;
   color: #f5f5f7 !important;
   -webkit-text-fill-color: #f5f5f7 !important;
 }
 
-body.travel-body .country-pill:hover {
-  background: rgba(0, 0, 0, 0.08) !important;
-  transform: translateY(-1px) !important;
-}
-
-html.dark body.travel-body .country-pill:hover {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-
-body.travel-body .country-pill.active,
-body.travel-body .country-pill[aria-pressed='true'] {
-  background-image: none !important;
-  background-color: #0071e3 !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
+html body.travel-body .country-pill[aria-pressed='true'] {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-surface) !important;
+  -webkit-text-fill-color: var(--ui-surface) !important;
 }
 
 /* ─── Compact 1-Row Segmented Action Controls ─── */
@@ -819,21 +807,9 @@ body.travel-body .travel-action {
 
 html.dark body.travel-body .travel-action {
   background: var(--bg-primary) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--ui-control-border) !important;
   color: #a1a1a6 !important;
   -webkit-text-fill-color: #a1a1a6 !important;
-}
-
-body.travel-body .travel-action:hover {
-  background: rgba(0, 0, 0, 0.08) !important;
-  color: var(--travel-text, #1d1d1f) !important;
-  -webkit-text-fill-color: var(--travel-text, #1d1d1f) !important;
-}
-
-html.dark body.travel-body .travel-action:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 
 body.travel-body .travel-action.active,
@@ -1508,14 +1484,13 @@ body.offline-page .offline-link {
   color: #1d1d1f;
   background: #ffffff !important;
   background-image: none !important;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-control-border);
 }
 
 html.dark body.offline-page .offline-link,
 html[data-theme='dark'] body.offline-page .offline-link {
   color: #f5f5f7;
   background: #000000 !important;
-  border-color: #2c2c2e;
 }
 
 body.offline-page .offline-destinations {
@@ -1531,7 +1506,7 @@ body.offline-page .offline-destinations a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.45rem 0.6rem;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -1540,29 +1515,38 @@ body.offline-page .offline-destinations a {
   color: #1d1d1f;
   background: #ffffff !important;
   background-image: none !important;
-  border: 1px solid #e5e5ea;
+  border: 1px solid var(--ui-control-border);
 }
 
 html.dark body.offline-page .offline-destinations a,
 html[data-theme='dark'] body.offline-page .offline-destinations a {
   color: #f5f5f7;
   background: #000000 !important;
-  border-color: #2c2c2e;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.light):not([data-theme='light']) body.offline-page .offline-destinations a {
     color: #f5f5f7;
     background: #000000 !important;
-    border-color: #2c2c2e;
   }
 }
 
 body.offline-page button:focus-visible,
 body.offline-page .offline-link:focus-visible,
 body.offline-page .offline-destinations a:focus-visible {
-  outline: 2px solid #0071e3;
+  outline: 2px solid var(--ui-accent);
   outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.offline-page .offline-actions button:hover,
+  body.offline-page a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  body.offline-page a:hover {
+    border-color: var(--ui-accent);
+  }
 }
 
 /* ─── Mobile systems density ─── */
@@ -1700,21 +1684,25 @@ body.travel-body
   -webkit-text-fill-color: var(--travel-text) !important;
   background: var(--travel-surface-muted) !important;
   background-color: var(--travel-surface-muted) !important;
-  border-color: var(--travel-border) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
-body.travel-body
-  :is(
-    .country-pill.active,
-    .country-pill:hover,
-    .travel-filter-chip.active,
-    .travel-filter-chip:hover
-  ) {
+body.travel-body .travel-filter-chip.active {
   background: var(--travel-blue) !important;
   background-color: var(--travel-blue) !important;
   border-color: var(--travel-blue) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body.travel-body :is(.country-pill, .travel-action):not(.active):hover {
+    color: var(--ui-accent) !important;
+    -webkit-text-fill-color: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    background: var(--ui-surface) !important;
+    transform: none !important;
+  }
 }
 
 body.travel-body
@@ -2074,29 +2062,10 @@ html.dark body.error-page .error-dest-item {
   box-shadow: none !important;
 }
 
-body.systems-page .systems-evidence-card:hover,
-body.systems-page .systems-metric-panel:hover,
-body.systems-page .systems-bento-tile:hover,
-body.uses-page .uses-section:hover,
-body.uses-page .uses-featured__card:hover,
-body.monitor-page .metric-card:hover,
-body.monitor-page .probe-card:hover,
-body.error-page .error-dest-item:hover {
-  border-color: #0071e3 !important;
-  transform: translateY(-2px) !important;
-  box-shadow: none !important;
-}
-
-html.dark body.systems-page .systems-evidence-card:hover,
-html.dark body.systems-page .systems-metric-panel:hover,
-html.dark body.systems-page .systems-bento-tile:hover,
-html.dark body.uses-page .uses-section:hover,
-html.dark body.uses-page .uses-featured__card:hover,
-html.dark body.monitor-page .metric-card:hover,
-html.dark body.monitor-page .probe-card:hover,
-html.dark body.error-page .error-dest-item:hover {
-  border-color: #2997ff !important;
-  box-shadow: none !important;
+@media (hover: hover) and (pointer: fine) {
+  body.error-page .error-dest-item:hover {
+    border-color: var(--ui-accent) !important;
+  }
 }
 
 /* ─── 4. Subpage Clean Search Inputs ─── */

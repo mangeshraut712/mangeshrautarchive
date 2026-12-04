@@ -158,17 +158,7 @@ body.uses-page .keynote-metric-card {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
   box-shadow: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.uses-page .keynote-metric-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--uses-blue);
-  }
 }
 
 body.uses-page .keynote-metric-card__value {
@@ -252,7 +242,6 @@ body.uses-page .keynote-chapter-pill {
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  outline: none;
 }
 
 body.uses-page .keynote-chapter-pill:hover {
@@ -303,13 +292,12 @@ body.uses-page .keynote-deck-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--uses-border);
+  border: 1px solid var(--ui-control-border);
   background: var(--uses-surface);
   color: var(--uses-text);
   font-size: 0.82rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  outline: none;
 }
 
 body.uses-page .keynote-deck-arrow:hover:not(:disabled) {
@@ -440,24 +428,8 @@ body.uses-page .keynote-bento-card {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.15rem;
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
   box-shadow: none;
   min-width: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.uses-page .keynote-bento-card:hover {
-    transform: translateY(-3px);
-    box-shadow: none;
-    border-color: var(--uses-blue);
-  }
-}
-
-html.dark body.uses-page .keynote-bento-card:hover {
-  box-shadow: none;
 }
 
 body.uses-page .keynote-bento-card__badge {
@@ -621,23 +593,7 @@ body.uses-page .keynote-tool-card {
   display: flex;
   gap: 1rem;
   align-items: flex-start;
-  transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
   min-width: 0;
-  box-shadow: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.uses-page .keynote-tool-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--uses-blue);
-    box-shadow: none;
-  }
-}
-
-html.dark body.uses-page .keynote-tool-card:hover {
   box-shadow: none;
 }
 
@@ -905,7 +861,7 @@ body.uses-page .uses-featured {
 body.uses-page .uses-featured-card {
   padding: 0.95rem 1rem;
   border-radius: var(--uses-radius);
-  border: 1px solid var(--uses-border);
+  border: 1px solid var(--ui-control-border);
   background: var(--uses-surface);
   cursor: pointer;
   transition:
@@ -918,6 +874,10 @@ body.uses-page .uses-featured-card {
   body.uses-page .uses-featured-card:hover {
     transform: translateY(-2px);
     border-color: var(--uses-blue);
+  }
+  body.uses-page .uses-featured-card:hover .uses-featured-card__name {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 }
 
@@ -1619,9 +1579,7 @@ body.uses-page .loading-state {
 
 @media (prefers-reduced-motion: reduce) {
   body.uses-page .uses-featured-card:hover,
-  body.uses-page .uses-section,
-  body.uses-page .keynote-bento-card:hover,
-  body.uses-page .keynote-tool-card:hover {
+  body.uses-page .uses-section {
     transform: none !important;
   }
 

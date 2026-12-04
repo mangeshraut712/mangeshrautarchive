@@ -9,7 +9,8 @@
   --ui-text-secondary: #626268;
   --ui-accent: #0071e3;
   --ui-on-accent: #ffffff;
-  --ui-border: #d2d2d7;
+  --ui-border: #c7c7cc;
+  --ui-control-border: #818188;
   --ui-weight-regular: 400;
   --ui-weight-medium: 500;
   --ui-motion-fast: 180ms;
@@ -24,8 +25,14 @@ html[data-theme='dark'] {
   --ui-text: #f5f5f7;
   --ui-text-secondary: #a1a1a6;
   --ui-accent: #2997ff;
-  --ui-border: #424245;
+  --ui-border: #48484a;
+  --ui-control-border: #77777e;
   --ui-shadow-floating: 0 8px 28px rgb(0 0 0 / 30%);
+}
+
+html.high-contrast {
+  --ui-border: var(--ui-text);
+  --ui-control-border: var(--ui-text);
 }
 
 @layer portfolio-foundation {
@@ -124,6 +131,12 @@ html[data-theme='dark'] {
     transform: none !important;
   }
 
+  /* Evidence panels contain separate links; the panel itself has no action. */
+  :where(article.systems-evidence-card, article.systems-bento-tile, article.systems-writing-card) {
+    border-color: var(--ui-border) !important;
+    transform: none !important;
+  }
+
   :where(
     .glow-ring,
     .voice-mode-orb-glow,
@@ -172,6 +185,49 @@ html[data-theme='dark'] {
   :where(.loading-dots::after) {
     animation-duration: 1.5s !important;
     animation-iteration-count: infinite !important;
+  }
+
+  /* A single visible edge identifies secondary controls against the page surface. */
+  :where(
+    .monitor-page-nav__back,
+    .monitor-page-nav__home,
+    .monitor-page-nav__theme,
+    .travel-nav__back,
+    .travel-nav__home,
+    .travel-nav__panel,
+    .travel-nav__projection,
+    .card-speak-btn,
+    .card-translate-btn,
+    .watch-btn,
+    .blog-back-link,
+    .contact-channel-copy-btn,
+    .world-clocks-toggle,
+    .newsletter-form input[type='email'],
+    .uses-search
+  ):where(
+    :not(
+      :disabled,
+      [aria-disabled='true'],
+      [aria-pressed='true'],
+      [aria-invalid='true'],
+      :user-invalid
+    )
+  ) {
+    border-color: var(--ui-control-border) !important;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--ui-accent) !important;
+      }
+    }
+  }
+
+  :where(.uses-search > input) {
+    border: 0 !important;
+  }
+
+  :where(.monitor-page-nav__back, .monitor-page-nav__home, .monitor-page-nav__theme):hover {
+    transform: none !important;
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -327,7 +383,7 @@ html[data-theme='dark'] {
   }
   :where(#chatbot-widget .input-wrapper:focus-within) {
     outline: none !important;
-    border-color: var(--ui-border) !important;
+    border-color: var(--ui-control-border) !important;
     transform: none !important;
   }
   :where(#chatbot-typing-indicator) {

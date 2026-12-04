@@ -361,7 +361,7 @@ html[data-theme='dark'] #home .music-card-inner .status-badge {
   height: 44px !important;
   min-width: 44px !important;
   min-height: 44px !important;
-  margin: 0 -3px !important;
+  margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50% !important;
@@ -389,14 +389,6 @@ html[data-theme='dark'] #home .music-card-inner .status-badge {
     border-color 0.2s ease,
     color 0.2s ease,
     box-shadow 0.2s ease;
-}
-
-html.dark #home #music-card .music-control-face,
-html[data-theme='dark'] #home #music-card .music-control-face {
-  border-color: #2c2c2e !important;
-  background: #000000 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
 }
 
 #home #music-card .music-control-face i {
@@ -454,113 +446,50 @@ html.dark #home #music-card .music-card-preview-link:hover .music-control-face {
   box-shadow: none !important;
 }
 
-/* 2. Apple Music Button — Modern iOS 27.2 Monochrome Design (Black in Light, Pure White in Dark) */
-#home #music-card .music-card-apple-link .music-control-face,
-.music-card .music-card-apple-link .music-control-face {
-  background: #ffffff !important;
-  border-color: #e5e5ea !important;
+/* The service glyphs share a neutral control boundary in both themes. */
+#home #music-card :is(.music-card-apple-link, .music-card-spotify-link) .music-control-face {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-control-border) !important;
 }
 
-html.dark #home #music-card .music-card-apple-link .music-control-face,
-html[data-theme='dark'] #home #music-card .music-card-apple-link .music-control-face,
-html.dark .music-card .music-card-apple-link .music-control-face,
-html[data-theme='dark'] .music-card .music-card-apple-link .music-control-face {
-  background: #000000 !important;
-  border-color: #2c2c2e !important;
+#home #music-card .music-card-apple-link .music-control-face i {
+  color: var(--ui-text) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
-#home #music-card .music-card-apple-link .music-control-face i,
-#home #music-card .music-card-apple-link i,
-.music-card .music-card-apple-link .music-control-face i,
-.music-card .music-card-apple-link i {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  transition:
-    color 0.2s ease,
-    -webkit-text-fill-color 0.2s ease;
+#home #music-card .music-card-spotify-link {
+  --spotify-hover-fill: #137e39;
+  --spotify-ink: var(--spotify-hover-fill);
 }
 
-html.dark #home #music-card .music-card-apple-link .music-control-face i,
-html.dark #home #music-card .music-card-apple-link i,
-html[data-theme='dark'] #home #music-card .music-card-apple-link .music-control-face i,
-html[data-theme='dark'] #home #music-card .music-card-apple-link i,
-html.dark .music-card .music-card-apple-link .music-control-face i,
-html.dark .music-card .music-card-apple-link i,
-html[data-theme='dark'] .music-card .music-card-apple-link .music-control-face i,
-html[data-theme='dark'] .music-card .music-card-apple-link i {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+html.dark #home #music-card .music-card-spotify-link,
+html[data-theme='dark'] #home #music-card .music-card-spotify-link {
+  --spotify-ink: #1db954;
 }
 
-#home #music-card .music-card-apple-link:hover .music-control-face {
-  transform: scale(1.08);
-  background: #000000 !important;
-  border-color: #000000 !important;
-  box-shadow: none !important;
+#home #music-card .music-card-spotify-link .music-control-face i {
+  color: var(--spotify-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
-#home #music-card .music-card-apple-link:hover .music-control-face i,
-#home #music-card .music-card-apple-link:hover i {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
+@media (hover: hover) and (pointer: fine) {
+  #home #music-card .music-card-apple-link:hover .music-control-face {
+    background: var(--ui-text) !important;
+    border-color: var(--ui-text) !important;
+  }
 
-html.dark #home #music-card .music-card-apple-link:hover .music-control-face,
-html[data-theme='dark'] #home #music-card .music-card-apple-link:hover .music-control-face {
-  transform: scale(1.08);
-  background: #ffffff !important;
-  border-color: #ffffff !important;
-  box-shadow: none !important;
-}
+  #home #music-card .music-card-apple-link:hover .music-control-face i {
+    color: var(--ui-surface) !important;
+  }
 
-html.dark #home #music-card .music-card-apple-link:hover .music-control-face i,
-html.dark #home #music-card .music-card-apple-link:hover i,
-html[data-theme='dark'] #home #music-card .music-card-apple-link:hover .music-control-face i,
-html[data-theme='dark'] #home #music-card .music-card-apple-link:hover i {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
+  #home #music-card .music-card-spotify-link:hover .music-control-face {
+    background: var(--spotify-hover-fill) !important;
+    border-color: var(--spotify-hover-fill) !important;
+  }
 
-/* 3. Spotify Button — Iconic Spotify Green (#1DB954) on Solid Pure Backgrounds */
-#home #music-card .music-card-spotify-link .music-control-face,
-.music-card .music-card-spotify-link .music-control-face {
-  background: #ffffff !important;
-  border-color: #e5e5ea !important;
-}
-
-html.dark #home #music-card .music-card-spotify-link .music-control-face,
-html[data-theme='dark'] #home #music-card .music-card-spotify-link .music-control-face,
-html.dark .music-card .music-card-spotify-link .music-control-face,
-html[data-theme='dark'] .music-card .music-card-spotify-link .music-control-face {
-  background: #000000 !important;
-  border-color: #2c2c2e !important;
-}
-
-#home #music-card .music-card-spotify-link .music-control-face i,
-#home #music-card .music-card-spotify-link i,
-html.dark #home #music-card .music-card-spotify-link .music-control-face i,
-html.dark #home #music-card .music-card-spotify-link i {
-  color: #1db954 !important;
-  -webkit-text-fill-color: #1db954 !important;
-  transition:
-    color 0.2s ease,
-    -webkit-text-fill-color 0.2s ease;
-}
-
-#home #music-card .music-card-spotify-link:hover .music-control-face,
-html.dark #home #music-card .music-card-spotify-link:hover .music-control-face {
-  transform: scale(1.08);
-  background: #1db954 !important;
-  border-color: #1db954 !important;
-  box-shadow: none !important;
-}
-
-#home #music-card .music-card-spotify-link:hover .music-control-face i,
-#home #music-card .music-card-spotify-link:hover i,
-html.dark #home #music-card .music-card-spotify-link:hover .music-control-face i,
-html.dark #home #music-card .music-card-spotify-link:hover i {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  #home #music-card .music-card-spotify-link:hover .music-control-face i {
+    color: var(--color-white) !important;
+  }
 }
 
 #home #music-card .music-card-service-link:focus-visible {

@@ -28,7 +28,7 @@
   --island-control-size-compact: 30px;
   --island-control-icon-size: 15px;
   --island-control-color: rgba(29, 29, 31, 0.86);
-  --island-control-border: rgba(0, 0, 0, 0.08);
+  --island-control-border: var(--ui-control-border);
   --island-control-bg: rgba(255, 255, 255, 0);
   --island-control-bg-hover: rgba(0, 0, 0, 0.06);
 
@@ -76,7 +76,7 @@ html.dark .global-nav.dynamic-island {
   --island-link-underline: #4ea1ff;
   --island-link-active-bg: rgba(78, 161, 255, 0.2);
   --island-control-color: rgba(255, 255, 255, 0.94);
-  --island-control-border: rgba(255, 255, 255, 0.18);
+  --island-control-border: var(--ui-control-border);
   --island-control-bg: rgba(255, 255, 255, 0);
   --island-control-bg-hover: rgba(255, 255, 255, 0.12);
   border-bottom-color: rgb(255 255 255 / 10%);
@@ -404,24 +404,13 @@ html.dark #global-nav.global-nav.dynamic-island #menu-btn {
   color: var(--island-control-color) !important;
 }
 
-.global-nav.dynamic-island .theme-toggle-nav:hover,
-.global-nav.dynamic-island .menu-toggle-button:hover,
-.global-nav.dynamic-island #search-toggle:hover,
-.global-nav.dynamic-island #theme-toggle:hover,
-.global-nav.dynamic-island #menu-btn:hover {
-  background: var(--island-control-bg-hover) !important;
-  color: var(--island-link-color-active) !important;
-  border-color: rgb(0 113 227 / 28%) !important;
-}
-
-html.dark .global-nav.dynamic-island .theme-toggle-nav:hover,
-html.dark .global-nav.dynamic-island .menu-toggle-button:hover,
-html.dark .global-nav.dynamic-island #search-toggle:hover,
-html.dark .global-nav.dynamic-island #theme-toggle:hover,
-html.dark .global-nav.dynamic-island #menu-btn:hover {
-  background: var(--island-control-bg-hover) !important;
-  color: var(--island-link-color-active) !important;
-  border-color: rgb(78 161 255 / 35%) !important;
+@media (hover: hover) and (pointer: fine) {
+  .global-nav.dynamic-island :is(#search-toggle, #theme-toggle, #menu-btn):hover {
+    background: var(--island-control-bg-hover) !important;
+    color: var(--island-link-color-active) !important;
+    border-color: var(--ui-accent) !important;
+    transform: none !important;
+  }
 }
 
 .global-nav.dynamic-island .theme-toggle-nav:active,
@@ -599,7 +588,7 @@ html.dark .global-nav.dynamic-island #menu-btn[aria-expanded='true'] {
     min-height: var(--island-control-size) !important;
     border-radius: 999px !important;
     background: #fff !important;
-    border-color: rgba(0, 0, 0, 0.1) !important;
+    border-color: var(--island-control-border) !important;
     box-shadow: var(--ui-shadow-floating) !important;
   }
 
@@ -609,7 +598,7 @@ html.dark .global-nav.dynamic-island #menu-btn[aria-expanded='true'] {
   html.dark .global-nav.dynamic-island #theme-toggle,
   html.dark .global-nav.dynamic-island #menu-btn {
     background: #000 !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: var(--island-control-border) !important;
   }
 }
 

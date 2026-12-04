@@ -23,8 +23,8 @@
   --lux-duration: 0.42s;
   --lux-duration-fast: 0.22s;
 
-  --lux-border: #e5e5ea;
-  --lux-border-strong: #d2d2d7;
+  --lux-border: var(--ui-border, #e5e5ea);
+  --lux-border-strong: var(--ui-control-border, #d2d2d7);
   --lux-fg: #1d1d1f;
   --lux-fg-secondary: #6e6e73;
   /* WCAG AA on white: #86868b is 3.62:1 — use ≥4.5:1 secondary gray */
@@ -43,8 +43,8 @@
 }
 
 html.dark {
-  --lux-border: #2c2c2e;
-  --lux-border-strong: #3a3a3c;
+  --lux-border: var(--ui-border, #2c2c2e);
+  --lux-border-strong: var(--ui-control-border, #3a3a3c);
   --lux-fg: #f5f5f7;
   --lux-fg-secondary: #a1a1a6;
   --lux-fg-tertiary: #8e8e93;

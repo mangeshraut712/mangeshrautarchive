@@ -54,6 +54,22 @@ export const CHANGELOG_TAGS = [
 /** @type {ChangelogEntry[]} */
 export const changelogEntries = [
   {
+    id: '2026-12-04-control-borders',
+    date: '2026-12-04',
+    type: 'improvement',
+    title: 'Clearer borders in light and dark mode',
+    summary:
+      'Navigation controls and search fields have clearer outlines. Hover highlights interactive controls, and keyboard focus remains visible in both themes.',
+    tags: ['design'],
+    model: 'GPT-6 / Codex',
+    ide: 'Codex',
+    purpose: 'Verify control boundaries, hover feedback and keyboard focus across the portfolio.',
+    reasoning: 'unavailable',
+    usage: 'unavailable',
+    sha: null,
+    commitVerified: false,
+  },
+  {
     id: '2026-12-04-changelog-filters-and-calendar',
     date: '2026-12-04',
     type: 'improvement',

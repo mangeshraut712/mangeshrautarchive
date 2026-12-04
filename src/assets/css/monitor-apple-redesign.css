@@ -393,10 +393,6 @@ body.monitor-page .monitor-kpi-card {
   border: 1px solid var(--mon-hairline, #e5e5ea);
   border-radius: 18px;
   box-shadow: none;
-  transition:
-    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.18s ease;
   box-sizing: border-box;
   min-width: 0;
 }
@@ -404,17 +400,6 @@ body.monitor-page .monitor-kpi-card {
 html.dark body.monitor-page .monitor-kpi-card {
   background: var(--bg-primary);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: none;
-}
-
-body.monitor-page .monitor-kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(0, 113, 227, 0.35);
-  box-shadow: none;
-}
-
-html.dark body.monitor-page .monitor-kpi-card:hover {
-  border-color: rgba(41, 151, 255, 0.45);
   box-shadow: none;
 }
 
@@ -547,11 +532,12 @@ html.dark body.monitor-page .monitor-tab-btn:hover {
 
 body.monitor-page .monitor-tab-btn.is-active,
 body.monitor-page .monitor-tab-btn[aria-selected='true'] {
+  background-color: var(--ui-accent) !important;
   background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: var(--ui-surface) !important;
+  -webkit-text-fill-color: var(--ui-surface) !important;
   font-weight: var(--ui-weight-medium) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--ui-accent) !important;
   box-shadow: none !important;
 }
 

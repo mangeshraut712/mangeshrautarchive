@@ -1388,6 +1388,18 @@ html.dark .msg-action-btn.speaking {
   position: relative;
 }
 
+#chatbot-widget #chatbot-input-wrapper,
+#chatbot-widget .chatbot-header-actions :is(#chatbot-privacy-btn, #chatbot-clear-btn) {
+  border: 1px solid var(--ui-control-border) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #chatbot-widget #chatbot-input-wrapper:hover,
+  #chatbot-widget .chatbot-header-actions :is(#chatbot-privacy-btn, #chatbot-clear-btn):hover {
+    border-color: var(--ui-accent) !important;
+  }
+}
+
 /* Main Pill Wrapper */
 .input-wrapper {
   position: relative;

@@ -4736,6 +4736,27 @@ html[data-theme='light'] section#projects .proj-sort-native {
   color: #1d1d1f !important;
 }
 
+/* The search icon and its input share the outer field. */
+#projects #project-search-input {
+  border: 0 !important;
+}
+
+#projects
+  #projects-repos-page
+  :is(.proj-input-group, .proj-sort-native, .projects-clear-filters-btn),
+#projects #projects-repos-page .project-lens-chip:not(.active, :disabled) {
+  border-color: var(--ui-control-border) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #projects
+    #projects-repos-page
+    :is(.proj-input-group, .proj-sort-native, .projects-clear-filters-btn):hover,
+  #projects #projects-repos-page .project-lens-chip:not(.active, :disabled):hover {
+    border-color: var(--ui-accent) !important;
+  }
+}
+
 /* Unified single-row action bar across all cards */
 section#projects #github-projects-container .project-footer {
   display: flex !important;

@@ -52,13 +52,21 @@ body.monitor-page .portfolio-status-header .control-center-actions {
 body.monitor-page .status-refresh {
   min-height: 44px;
   padding: 10px 20px;
-  border: 1px solid var(--apple-blue);
+  border: 1px solid var(--ui-control-border);
   border-radius: 999px;
   background: var(--ui-surface);
-  color: #fff;
+  color: var(--ui-accent);
   font: inherit;
   font-weight: var(--ui-weight-medium);
   cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.monitor-page .status-refresh:enabled:hover {
+    border-color: var(--ui-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
 }
 .status-refresh:disabled {
   opacity: 0.65;

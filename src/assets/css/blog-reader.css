@@ -1,8 +1,7 @@
 /* Standalone journal: Apple-style editorial measure, discovery, and reading controls.
  * Scoped !important declarations override the legacy x-article and global card rules. */
 body.blog-standalone-page {
-  --journal-line: color-mix(in srgb, var(--text-primary) 14%, transparent);
-  --journal-soft: color-mix(in srgb, var(--apple-blue) 5%, var(--bg-primary));
+  --journal-line: var(--ui-border);
 }
 
 body.blog-standalone-page .blog-article-main {
@@ -146,10 +145,6 @@ body.blog-standalone-page .blog-reader-button {
   font: inherit;
   text-decoration: none;
   cursor: pointer;
-}
-
-body.blog-standalone-page .blog-reader-button:hover {
-  background: var(--journal-soft);
 }
 
 .blog-reader-button:focus-visible,
@@ -404,5 +399,81 @@ body.blog-standalone-page .blog-filter-chip {
   body.blog-standalone-page .article-byline__text {
     min-width: 0;
     width: auto;
+  }
+}
+
+/* The reader shares its cascade layer with the sitewide theme so late-loaded
+   card and input rules cannot erase these controls' boundaries. */
+@layer portfolio-foundation {
+  body.blog-standalone-page .blog-featured {
+    border: 1px solid var(--ui-border) !important;
+  }
+
+  body.blog-standalone-page .blog-index-grid .blog-card--editorial {
+    border-color: var(--ui-border) !important;
+  }
+
+  body.blog-standalone-page
+    :is(
+      .blog-discovery input,
+      .blog-discovery select,
+      .newsletter-form .apple-input,
+      .blog-filter-chip[aria-pressed='false'],
+      .article-reaction:not(.is-active),
+      .card-speak-btn[aria-pressed='false'],
+      .card-translate-btn[aria-expanded='false'],
+      .card-restore-btn,
+      .blog-reader-button,
+      .blog-back-link,
+      .article-related-card
+    ) {
+    border-color: var(--ui-control-border) !important;
+  }
+
+  body.blog-standalone-page :is(.blog-back-link, .article-reaction) {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  body.blog-standalone-page .article-reaction.is-active,
+  body.blog-standalone-page .card-translate-btn[aria-expanded='true'] {
+    border-color: var(--ui-accent) !important;
+  }
+
+  /* The topic strip scrolls horizontally and clips an external outline. */
+  body.blog-standalone-page .blog-filter-chip:focus-visible {
+    outline-offset: -4px !important;
+  }
+
+  body.blog-standalone-page .blog-filter-chip[aria-pressed='true']:focus-visible {
+    outline-color: var(--ui-on-accent) !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    body.blog-standalone-page
+      :is(
+        .blog-discovery input,
+        .blog-discovery select,
+        .newsletter-form .apple-input,
+        .blog-filter-chip[aria-pressed='false'],
+        .article-reaction:not(.is-active),
+        .card-speak-btn[aria-pressed='false'],
+        .card-translate-btn[aria-expanded='false'],
+        .card-restore-btn,
+        .blog-reader-button,
+        .blog-back-link,
+        .article-related-card
+      ):hover {
+      border-color: var(--ui-accent) !important;
+    }
+
+    body.blog-standalone-page :is(.blog-featured-copy h2 a, .blog-article-sidebar a):hover {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  body.blog-standalone-page .article-related-card {
+    transform: none !important;
   }
 }
