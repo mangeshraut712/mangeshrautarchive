@@ -5,9 +5,10 @@
  * Exit 0 when healthy; 1 on failures. Warnings never fail unless --strict.
  */
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { parse } from 'parse5';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '../..');
@@ -317,24 +318,47 @@ if (
   pass('No react-doctor config files');
 }
 
-// ─── 8. Tailwind-in-HTML smoke (forbidden) ─────────────────────────────────
-console.log('\n▸ Markup hygiene');
-const htmlFiles = readdirSync(join(root, 'src')).filter(f => f.endsWith('.html'));
-// Distinctive Tailwind utilities (not plain .hidden / BEM *grid* names).
-const tailwindUtility =
-  /(?:^|[\s"'=])(inline-flex|w-full|h-screen|bg-blue-\d+|text-white|p-\d+|m[trblxy]?-\d+|px-\d+|py-\d+|gap-\d+|space-x-\d+|space-y-\d+|rounded-lg|shadow-lg)(?=[\s"'])/;
-let htmlHits = 0;
-for (const f of htmlFiles) {
-  const body = readText(join('src', f));
-  const classAttrs = body.match(/class=["'][^"']*["']/g) || [];
-  if (classAttrs.some(attr => tailwindUtility.test(attr))) {
-    htmlHits += 1;
-    warn(`Possible Tailwind utility classes in src/${f}`);
+// ─── 8. Authored browser sources ─────────────────────────────────────────────
+console.log('\n▸ Browser source conventions');
+const sourceFiles = readdirSync(join(root, 'src'), { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+  .filter(file => !file.includes('/vendor/'));
+const initialFailures = FAIL.length;
+for (const file of sourceFiles) {
+  if (/\.(?:[cm]?ts|[jt]sx)$/i.test(file) && !/\.d\.[cm]?ts$/i.test(file)) {
+    fail(`${file}: browser source must be vanilla JavaScript`);
   }
 }
-if (htmlHits === 0) {
-  pass(`No obvious Tailwind utility classes in ${htmlFiles.length} HTML shells`);
+
+// Deliberately narrow. Names such as "grid" and "hidden" also belong to the site's CSS.
+const utilityClass =
+  /^(?:inline-flex|w-full|h-screen|bg-blue-\d+|text-white|[pm][trblxy]?-\d+|gap-\d+|space-[xy]-\d+|rounded-lg|shadow-lg)$/;
+const noFooter = new Set(['src/monitor.html', 'src/systems.html']);
+const htmlFiles = sourceFiles.filter(file => file.endsWith('.html'));
+function checkMarkup(file, node) {
+  const location = `${file}:${node.sourceCodeLocation?.startLine}`;
+  if (noFooter.has(file) && node.tagName === 'footer') {
+    fail(`${location}: this app shell must not contain a footer`);
+  }
+  for (const { name, value } of node.attrs || []) {
+    if (name === 'style') fail(`${location}: move the static style attribute into CSS`);
+    if (name === 'class') {
+      for (const token of value.split(/\s+/)) {
+        const base = token.split(':').at(-1).replace(/^!|!$/g, '');
+        if (utilityClass.test(base)) fail(`${location}: use a semantic class instead of ${token}`);
+      }
+    }
+  }
+  for (const child of node.content?.childNodes || node.childNodes || []) checkMarkup(file, child);
 }
+for (const file of htmlFiles)
+  checkMarkup(
+    file,
+    parse(readText(file), { sourceCodeLocationInfo: true, scriptingEnabled: false })
+  );
+if (FAIL.length === initialFailures)
+  pass(`Browser source and ${htmlFiles.length} HTML shells checked`);
 
 // ─── Summary ───────────────────────────────────────────────────────────────
 console.log('\n────────────────────────────────────────');

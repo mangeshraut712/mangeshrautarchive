@@ -1,6 +1,9 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
+// esquery uses / as the regexp delimiter. Match the slash in ./ and ../ by code point.
+const relativeImport = String.raw`[value=/^\.{1,2}(?:\u002f|$)/]:not([value=/^[^?#]*\.js(?:[?#].*)?$/])`;
+
 export default [
   js.configs.recommended,
   {
@@ -42,6 +45,13 @@ export default [
       },
     },
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `:matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression) > Literal.source${relativeImport}`,
+          message: 'Use an explicit .js filename for a relative browser module URL.',
+        },
+      ],
       'no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },

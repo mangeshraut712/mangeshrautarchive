@@ -69,7 +69,6 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install Node dependencies
-        # package-lock can lag transitive pins; install (not ci) matches local AGENTS.md path.
         run: npm install --no-audit --no-fund
 
       - name: Refresh public GitHub work evidence
@@ -120,6 +119,10 @@ jobs:
         id: lint_js
         run: npm run lint
 
+      - name: Lint — Oxlint
+        id: lint_ox
+        run: npm run lint:oxlint
+
       - name: Lint — Stylelint (CSS)
         id: lint_css
         run: npm run lint:css
@@ -162,6 +165,10 @@ jobs:
 
       - name: Worker multimodal routing and stream boundaries
         run: npm run test:worker
+
+      - name: Frontend and tooling unit tests
+        id: unit
+        run: npm run test:unit
 
       - name: API tests — pytest
         id: api
@@ -334,10 +341,12 @@ jobs:
             echo "| npm audit (high+) | $(mark '${{ steps.npm_audit.outcome }}') |"
             echo "| Secret scan | $(mark '${{ steps.secrets_scan.outcome }}') |"
             echo "| ESLint | $(mark '${{ steps.lint_js.outcome }}') |"
+            echo "| Oxlint | $(mark '${{ steps.lint_ox.outcome }}') |"
             echo "| Stylelint | $(mark '${{ steps.lint_css.outcome }}') |"
             echo "| Prettier | $(mark '${{ steps.format.outcome }}') |"
             echo "| flake8 / dead-code | $(mark '${{ steps.flake8.outcome }}') / $(mark '${{ steps.dead_code.outcome }}') |"
             echo "| API pytest | $(mark '${{ steps.api.outcome }}') |"
+            echo "| Frontend and tooling unit tests | $(mark '${{ steps.unit.outcome }}') |"
             echo "| Browser QA (FPS) | $(mark '${{ steps.browser.outcome }}') |"
             echo "| Production build | $(mark '${{ steps.build.outcome }}') |"
             echo "| Built-site journeys + Lighthouse (dist) | $(mark '${{ steps.lighthouse.outcome }}') |"
