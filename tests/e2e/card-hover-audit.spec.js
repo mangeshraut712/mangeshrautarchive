@@ -83,6 +83,23 @@ for (const theme of ['light', 'dark']) {
       }
     });
 
+    test('composite searches draw one field boundary', async ({ page }) => {
+      for (const [route, wrapper] of [
+        ['/uses.html', '.uses-search'],
+        ['/travel.html', '.travel-search'],
+        ['/#projects', '.proj-input-group'],
+      ]) {
+        await gotoSite(page, route);
+        const group = page.locator(wrapper).first();
+        const input = group.locator('input');
+        await expect(group).toHaveCSS('border-top-width', '1px');
+        await expect(input).toHaveCSS('border-top-width', '0px');
+        await input.focus();
+        await expect(input).toBeFocused();
+        await expect(input).toHaveCSS('border-top-width', '0px');
+      }
+    });
+
     test('outlined navigation controls distinguish rest, pointer hover and keyboard focus', async ({
       page,
     }) => {
