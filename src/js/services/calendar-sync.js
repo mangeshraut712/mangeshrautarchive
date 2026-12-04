@@ -13,6 +13,15 @@ function publicUrl(value) {
   }
 }
 
+function calendarDateFormatter(timeZone) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+}
+
 export function mapPublicCalendarEvent(event) {
   if (
     !event ||
@@ -25,13 +34,16 @@ export function mapPublicCalendarEvent(event) {
     throw new Error('Invalid public calendar event');
   }
   const start = new Date(event.start);
-  const timeZone = event.timeZone || 'UTC';
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(start);
+  let timeZone = event.timeZone || 'UTC';
+  let dateFormatter;
+  try {
+    dateFormatter = calendarDateFormatter(timeZone);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    timeZone = 'UTC';
+    dateFormatter = calendarDateFormatter(timeZone);
+  }
+  const parts = dateFormatter.formatToParts(start);
   const part = type => parts.find(value => value.type === type).value;
   const day = event.allDay
     ? event.start.slice(0, 10)

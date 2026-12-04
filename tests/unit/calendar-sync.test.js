@@ -38,6 +38,26 @@ test('all-day dates stay on the provider date even in negative-offset timezones'
   assert.equal(mapped.time, 'All Day');
 });
 
+test('unknown provider zones fall back to UTC per event during refresh', () => {
+  const unknown = { ...event, id: 'unknown', timeZone: 'Provider/Unknown' };
+  const [timed, allDay, valid] = reconcilePublicCalendar([], {
+    configured: true,
+    events: [
+      { ...unknown, start: '2026-11-14T00:30:00+01:00' },
+      { ...unknown, id: 'all-day', start: '2026-11-14T00:00:00+09:00', allDay: true },
+      event,
+    ],
+  });
+  assert.equal(timed.timeZone, 'UTC');
+  assert.equal(timed.dateKey, '2026-11-13');
+  assert.match(timed.time, /11:30\sPM UTC/);
+  assert.equal(allDay.timeZone, 'UTC');
+  assert.equal(allDay.dateKey, '2026-11-14');
+  assert.equal(allDay.time, 'All Day');
+  assert.equal(valid.timeZone, event.timeZone);
+  assert.equal(valid.dateKey, '2026-11-14');
+});
+
 test('successful reconciliation replaces snapshots and live records while keeping local work', () => {
   const local = { id: 'local', isCustomUserReminder: true };
   const changelog = { id: 'release', isChangelog: true };
