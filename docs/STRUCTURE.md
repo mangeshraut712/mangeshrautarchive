@@ -8,11 +8,9 @@ mangeshrautarchive/
 ├── PRD.md                    # Core product requirements, target personas & quality floors
 ├── ARCHITECTURE.md           # Runtime matrix, directory map, Mermaid sequence & data flows
 ├── DESIGN.md                 # Apple HIG tokens, typography, component patterns & vibe
-├── RULES.md                  # Strict AI guardrails, ESM conventions, and PEP 8 standards
 ├── TASKS.md                  # Current maintenance roadmap and evidence limits
 ├── PROGRESS.md               # Shipped milestones, incident post-mortems & live health status
 ├── AGENTS.md                 # Universal AI Agent Briefing (Linux Foundation AGENTS.md standard)
-├── GEMINI.md                 # Google Antigravity / Gemini entry point
 ├── CONTRIBUTING.md           # Contribution guidelines, dev setup & PR rules
 ├── CODE_OF_CONDUCT.md        # Community standards (Contributor Covenant v2.1)
 ├── CITATION.cff              # Academic & open-source citation metadata (CFF v1.2.0)

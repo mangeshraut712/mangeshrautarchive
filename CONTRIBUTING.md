@@ -44,6 +44,8 @@ python3 --version  # must be 3.12+
    npm ci
    ```
 
+   When updating the lockfile on macOS or Windows, retain the optional Linux packages for esbuild, Tailwind, Sharp and Oxlint. CI needs these for Linux builds. [Lockfile incident](docs/history/2026-11-09-progress.md)
+
 3. **Set up Python virtual environment:**
 
    ```bash
@@ -87,12 +89,11 @@ python3 --version  # must be 3.12+
 
 ### Project Blueprints & AI Alignment
 
-All contributors and AI pairing models must consult the 6 root blueprints:
+Consult the blueprint relevant to your change. Coding agents start with [AGENTS.md](AGENTS.md).
 
 - **[PRD.md](PRD.md)**: Product vision, target user personas, and quality floors.
 - **[ARCHITECTURE.md](ARCHITECTURE.md)**: Runtime matrix, folder ownership, and Mermaid data flows.
 - **[DESIGN.md](DESIGN.md)**: Apple HIG design tokens, SF Pro fonts, and component vibe.
-- **[RULES.md](RULES.md)**: Coding standards, non-negotiable boundaries, and AI guardrails.
 - **[TASKS.md](TASKS.md)**: Phased, incremental implementation roadmap.
 - **[PROGRESS.md](PROGRESS.md)**: Shipped milestones, incident post-mortems, and live health.
 

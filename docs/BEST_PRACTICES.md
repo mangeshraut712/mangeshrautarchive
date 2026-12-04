@@ -122,7 +122,6 @@ _Document architecture, public APIs, and non-obvious invariants so the system re
   - **[`PRD.md`](../PRD.md):** Core product vision, personas, and quality floors.
   - **[`ARCHITECTURE.md`](../ARCHITECTURE.md):** High-level topology, Mermaid sequence diagrams, and directory tree.
   - **[`DESIGN.md`](../DESIGN.md):** High-level Apple HIG tokens and UI component patterns.
-  - **[`RULES.md`](../RULES.md):** Coding style, security boundaries, and AI non-negotiables.
   - **[`TASKS.md`](../TASKS.md):** Phased, incremental implementation roadmap.
   - **[`PROGRESS.md`](../PROGRESS.md):** Shipped deliverables, incident post-mortems, and live health.
   - **[`docs/STRUCTURE.md`](./STRUCTURE.md):** Complete directory tree and subsystem map.

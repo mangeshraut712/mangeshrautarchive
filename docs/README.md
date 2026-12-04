@@ -17,7 +17,7 @@ Start with the [portfolio README](../README.md) for the product and local setup.
 | [Tester Army](TESTER_ARMY.md)                                        | Deterministic journey assertions and excluded live-provider behavior |
 | [Contributing](../CONTRIBUTING.md)                                   | Setup, changes, review, and release checks                           |
 | [Engineering practices](BEST_PRACTICES.md)                           | Architecture, testing, and maintenance guidance                      |
-| [Agent instructions](../AGENTS.md) / [rules](../RULES.md)            | Shared contributor constraints and attribution                       |
+| [Agent instructions](../AGENTS.md)                                   | Shared contributor constraints and attribution                       |
 | [Security](../SECURITY.md)                                           | Private reporting and implemented boundaries                         |
 | [Tools](../scripts/README.md) / [configuration](../config/README.md) | Development and QA script ownership                                  |
 | [Status](../PROGRESS.md) / [roadmap](../TASKS.md)                    | Current state and remaining verification work                        |
