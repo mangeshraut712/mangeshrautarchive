@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { copyToClipboard } from '../../src/js/modules/quick-copy.js';
+
+test('clipboard fallback cleans up and preserves focus on success and failure', async () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  globalThis.window = { isSecureContext: false };
+  try {
+    for (const failure of [true, false]) {
+      const attached = new Set();
+      class Trigger {
+        focus() {
+          document.activeElement = this;
+        }
+      }
+      globalThis.HTMLElement = Trigger;
+      const trigger = new Trigger();
+      const textArea = {
+        style: {},
+        focus: () => {
+          document.activeElement = textArea;
+        },
+        select() {},
+        remove: () => attached.delete(textArea),
+      };
+      globalThis.document = {
+        activeElement: trigger,
+        createElement: () => textArea,
+        body: {
+          appendChild: () => attached.add(textArea),
+          removeChild: () => attached.delete(textArea),
+        },
+        execCommand: () => {
+          if (failure) throw new Error('Clipboard not available');
+          return true;
+        },
+      };
+      assert.equal(await copyToClipboard('code'), !failure);
+      assert.equal(attached.size, 0);
+      assert.equal(document.activeElement, trigger);
+    }
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
+    else delete globalThis.navigator;
+    delete globalThis.window;
+    delete globalThis.HTMLElement;
+    delete globalThis.document;
+  }
+});
