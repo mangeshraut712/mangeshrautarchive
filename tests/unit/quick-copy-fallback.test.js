@@ -10,13 +10,17 @@ test('clipboard fallback cleans up and preserves focus on success and failure', 
     for (const failure of [true, false]) {
       const attached = new Set();
       class Trigger {
-        focus() { document.activeElement = this; }
+        focus() {
+          document.activeElement = this;
+        }
       }
       globalThis.HTMLElement = Trigger;
       const trigger = new Trigger();
       const textArea = {
         style: {},
-        focus: () => { document.activeElement = textArea; },
+        focus: () => {
+          document.activeElement = textArea;
+        },
         select() {},
         remove: () => attached.delete(textArea),
       };
